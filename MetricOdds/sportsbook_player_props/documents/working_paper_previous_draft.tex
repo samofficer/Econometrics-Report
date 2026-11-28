@@ -1,0 +1,404 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage[hidelinks]{hyperref}
+\usepackage{natbib}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=2pt,topsep=4pt}
+\setstretch{1.15}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title{Same Bet, Different Prices:\\How Sportsbooks Price NFL Player Props Before and During Games}
+\author{}
+\date{Working paper draft, November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent We study how US sportsbooks price NFL quarterback prop bets, using paired over/under quotes from five books over the 2023 season matched to play-by-play data. The margin on each bet is measured by its overround. Before kickoff, comparing books on the identical bet with product fixed effects, we find that three books charge nearly the same margin on every passing market, while FanDuel charges about 4.9 percent on passing yards, one to two points less than on its other markets, and DraftKings discounts touchdowns and interceptions. Closing lines are well calibrated, so these margins are markups and not mispricing. During games, using an event study around touchdown passes and long completions, we find that margins barely respond to news: every post-event effect is within 0.03 points. The two books that quote in-play differ instead in how they handle the risk of stale prices. DraftKings re-prices about three snapshots in four at a lower margin and takes a quarterback's markets down while his offense is on the field. FanDuel re-prices about half as often, lets margin deviations persist, keeps markets open more, and charges a wider margin.
+\end{abstract}
+
+\section{Introduction}
+
+Since the Supreme Court allowed states to legalise sports betting in 2018, online sportsbooks have become a large consumer market in the United States. Player props, bets on an individual player's statistics, are a standard part of what they offer. The price of a bet is the margin the book builds into it, the gap between the odds offered and fair odds. That margin is what bettors pay on average, and it is the main way the book earns its revenue. Yet very little is known about how sportsbooks set margins on these products, how margins differ across firms selling the same bet, or how they change during a game.
+
+This paper asks how sportsbooks differ in their pricing of player-prop markets. We use paired over/under quotes for six NFL quarterback passing markets from five US sportsbooks during the 2023 season, about 160{,}000 quotes in 285 games, and match them to play-by-play data. Because every book quoting the same quarterback, market and game is selling an identical bet, we can compare books on the same product and remove everything about the player and the game that is common to them. We measure the margin on each quote by its overround, the amount by which the two implied probabilities sum to more than one.
+
+The analysis has two parts. In Part 1 we take each book's last quote before kickoff and ask whether a book charges the same margin across its menu of passing markets or discounts particular markets. In Part 2 we use the two books that keep quoting during games, DraftKings and FanDuel, and ask how they price live markets: whether their margins react to touchdowns and long completions, how often they change their quotes, and when they take markets down.
+
+We find four main results. First, books differ in how they price their menu. Caesars, BetMGM and BetRivers charge close to the same margin on every passing market, while FanDuel charges about 4.9 percent on passing yards against 6.0 to 6.9 percent on its other markets, and DraftKings discounts touchdowns and interceptions. Second, closing lines are well calibrated: overs win about as often as the prices imply, so the margin is a markup and not a sign of biased prices. Third, during games, margins barely respond to news. After a touchdown pass or a long completion, each book's margin changes by less than 0.03 percentage points, against an average in-play margin of 5 to 7 percent. Books respond by moving the line, not the margin. Fourth, the two in-play books manage the risk of stale prices in different ways. DraftKings changes its quote in about three snapshots out of four, keeps a lower margin, and takes a quarterback's markets down while his offense has the ball. FanDuel changes its quote about half as often, its margin deviations persist much longer, it closes markets far less, and it charges a wider margin.
+
+These results connect to several literatures. Betting markets have long been used to test market efficiency \citep{sauer1998}, and more recent work treats bookmakers as profit-maximising firms that set prices according to demand \citep{levitt2004,hegarty2026,montone2021}. Industrial organization has documented uniform pricing across stores \citep{dellavigna2019} and loss-leader pricing in multiproduct retail \citep{lal1994,chevalier2003,rhodes2015}, and market microstructure predicts that market makers widen spreads when they face better-informed traders \citep{glosten1985,shin1993}. Our contribution is to compare named US sportsbooks on identical player-prop bets, both before and during games. To our knowledge this has not been done before. A public dataset now reports average prop margins across bookmakers \citep{glush2026}, but without book identities.
+
+\section{Related literature}
+
+\textbf{Efficiency and the bookmaker.} The traditional question in betting markets is whether prices are unbiased forecasts \citep{sauer1998,woodland1994,moskowitz2021}. \citet{levitt2004} shifted attention to how bookmakers choose prices. Using NFL data, he argues that bookmakers do not simply balance the money on each side but set prices to exploit predictable bettor preferences. Bettors are known to favour overs in NFL totals markets \citep{paul2002,paul2005}, so a natural question for props is whether books shade the over. We test this through calibration.
+
+\textbf{What determines the margin.} \citet{shin1991,shin1993} models the margin as protection against bettors with inside information, the betting-market analogue of the bid--ask spread in \citet{glosten1985}. \citet{whelan2025} argues that measures of insider trading derived from this model mostly pick up ordinary margins. \citet{hegarty2026} model bookmakers as firms that price according to demand elasticity and show that competitive markets with price-sensitive customers have lower margins, and \citet{montone2021} derives optimal odds from demand elasticity. Margins are known to differ substantially across bookmakers in European football \citep{sestovic2017}. \citet{strumbelj2016} discusses how margins should be removed to recover probabilities.
+
+\textbf{Industrial organization.} \citet{dellavigna2019} show that US retail chains charge nearly uniform prices across stores despite very different local demand, which costs them profit. Loss-leader models \citep{lal1994} and multiproduct pricing with consumer search \citep{rhodes2015} explain why a firm might cut the price of one visible product, and \citet{chevalier2003} find that retail margins fall during a product's demand peak. Price dispersion for identical goods can persist when some consumers do not compare prices \citep{varian1980,baye2004}, and firms may make some prices harder to compare \citep{ellison2009,gabaix2006}. In macroeconomics, the frequency of price changes is the standard measure of price rigidity \citep{bils2004,nakamura2008}.
+
+\textbf{In-play pricing and the US market.} \citet{croxson2014} show that betting prices absorb goals in soccer within seconds. \citet{kaunitz2017} document that bookmakers restrict accounts that win, so posted prices are not their only tool. Work on the legal US market has focused on its effects on household finances \citep{hollenbeck2024}, not on pricing.
+
+\section{Data}
+
+\subsection{Sources}
+
+The odds data contain 159{,}655 over/under quotes for NFL quarterbacks in the 2023 regular season and playoffs, from BetMGM, BetRivers, Caesars, DraftKings, FanDuel and William Hill. William Hill is the Caesars sportsbook under an older brand and its prices are identical, so we drop it. Each row is one book's quote on one quarterback, market and line, captured in a snapshot. Snapshots are taken every five minutes, and each row records the time the book last updated that market. The six markets are passing yards, passing touchdowns, completions, attempts, interceptions and longest completion.
+
+The play-by-play data contain 50{,}171 plays in the same 285 games, with a text description of each play, its wall-clock time, the running score, the team in possession, and weather and venue information.
+
+\subsection{Cleaning}
+
+Several problems were found and corrected; full details are in the accompanying model specification document. The most important concerns timing. Odds collection began at different times relative to kickoff: in most games one to twenty minutes before, but on busy days at 1pm Eastern for every game, so in six late games the first snapshot is several hours before kickoff, and in six games collection started after the game had begun. We therefore define kickoff as the first play of each game, which is the opening kickoff at a scheduled time in all 285 games. We also repair a small number of wrong or missing play times, drop 15 quotes filed under a game the player was not in, correct a misspelled player name, and correct one impossible score.
+
+\subsection{Measuring the margin}
+
+American odds are converted to decimal odds $D$, and each side's break-even probability is $q = 1/D$. The margin on a paired quote is its overround,
+\[
+OR = q^{\text{over}} + q^{\text{under}} - 1 .
+\]
+A quote of $-110$ on both sides has an overround of 4.76 percent and $-115$ on both sides 6.98 percent. We report overround in percentage points. Removing the margin proportionally gives the implied probability of the over, $p^{\text{over}} = q^{\text{over}}/(q^{\text{over}} + q^{\text{under}})$. When a book offers several lines on the same bet, we use its main line, the one with $p^{\text{over}}$ closest to one half. Overround is a good measure of the margin only for lines close to even money \citep{strumbelj2016}, which is another reason to use main lines.
+
+\subsection{Samples}
+
+The Part 1 sample is each book's last main-line quote before kickoff, for every quarterback-market-game (a \emph{product}) quoted by at least two books: 12{,}400 quotes on 3{,}307 products in 283 games. The Part 2 sample contains DraftKings' and FanDuel's main-line quotes at every five-minute snapshot between the first and last play, for passing yards and completions: 50{,}584 book-product-snapshot observations in 284 games. Part 2 is limited to these two markets because FanDuel takes its other markets down within about fifteen minutes of kickoff, and to these two books because the others rarely quote during games.
+
+\section{Part 1: Pricing the menu before kickoff}
+
+\subsection{Descriptive evidence}
+
+Table~\ref{tab:means} shows the average closing margin by book and market. Caesars charges about 7.8 percent on everything, and BetMGM about 7.0 percent. FanDuel's margin on passing yards, 4.9 percent, is far below its margin on any other market and below every other book. DraftKings is cheapest on touchdowns and interceptions.
+
+\begin{table}[H]
+\centering
+\caption{Mean closing overround on the main line (percent)}
+\label{tab:means}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Market & BetMGM & BetRivers & Caesars & DraftKings & FanDuel \\
+\midrule
+Passing yards & 7.03 & 6.83 & 7.79 & 6.89 & 4.92 \\
+Touchdowns & 7.05 & 6.95 & 7.76 & 6.14 & 6.03 \\
+Completions & 7.09 & 6.58 & 7.77 & 6.62 & 6.82 \\
+Attempts & 7.04 & 6.69 & 7.77 & 6.67 & 6.78 \\
+Interceptions & 7.04 & 6.71 & 7.76 & 6.32 & 6.90 \\
+Longest completion & 6.97 & 6.76 & 7.79 & 6.92 & 6.55 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Method}
+
+We compare books on the identical bet with the regression
+\[
+OR_{bp} = \alpha_b + \delta_{bm} + \lambda_p + \varepsilon_{bp},
+\]
+where $b$ is the book, $p$ the product and $m$ its market. The product fixed effect $\lambda_p$ absorbs everything common to all books quoting the same bet, including the quarterback, opponent, weather and the usual price of that market. With Caesars and passing yards as reference categories, $\alpha_b$ is book $b$'s margin minus Caesars' on passing yards, and $\delta_{bm}$ is how much that gap changes in market $m$. A book that prices its whole menu with one margin has every $\delta_{bm}$ close to zero, so the joint test that all $\delta_{bm} = 0$ is a test of uniform pricing. Standard errors are clustered by game.
+
+\subsection{Results}
+
+\begin{table}[H]
+\centering
+\caption{Pregame fixed-effects estimates (percentage points of overround)}
+\label{tab:m1}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & BetMGM & BetRivers & DraftKings & FanDuel \\
+\midrule
+Book effect $\alpha_b$ (yards) & $-0.705^{**}$ & $-0.929^{**}$ & $-0.878^{**}$ & $-2.857^{**}$ \\
+ & (0.026) & (0.041) & (0.015) & (0.032) \\[2pt]
+\multicolumn{5}{@{}l}{\textit{Interactions $\delta_{bm}$ (difference from the yards gap)}} \\
+\quad Touchdowns & $+0.015$ & $+0.131^{**}$ & $-0.724^{**}$ & $+1.138^{**}$ \\
+ & (0.034) & (0.019) & (0.025) & (0.027) \\
+\quad Completions & $+0.053$ & $-0.256^{**}$ & $-0.259^{**}$ & $+1.915^{**}$ \\
+ & (0.060) & (0.042) & (0.026) & (0.037) \\
+\quad Attempts & $-0.014$ & $-0.141^{**}$ & $-0.210^{**}$ & $+1.877^{**}$ \\
+ & (0.041) & (0.042) & (0.021) & (0.035) \\
+\quad Interceptions & $-0.022$ & $-0.096$ & $-0.565^{**}$ & $+1.988^{**}$ \\
+ & (0.045) & (0.112) & (0.026) & (0.034) \\
+\quad Longest completion & $-0.170^{**}$ & $-0.105^{**}$ & $-0.004$ & $+1.607^{**}$ \\
+ & (0.041) & (0.042) & (0.016) & (0.035) \\
+\midrule
+$F$, own interactions $= 0$ & 6.3 & 30.1 & 305.2 & 916.4 \\
+\bottomrule
+\multicolumn{5}{@{}p{12.5cm}@{}}{\footnotesize Reference book Caesars, reference market passing yards. Product fixed effects; standard errors clustered by game in parentheses. $^{*}$ $|t| \geq 1.645$, $^{**}$ $|t| \geq 1.96$. $N = 12{,}400$, 3{,}307 products, 283 games. Joint test of all interactions: $F = 376.4$. Within $R^2$ is 0.805, against 0.538 with book effects only.}
+\end{tabular}
+\end{table}
+
+Every book is cheaper than Caesars on passing yards, and FanDuel by 2.86 points (Table~\ref{tab:m1}). The joint test of uniform pricing is rejected, and book-by-market terms raise the within $R^2$ from 0.54 to 0.81, so the way margins differ across markets matters as much as the overall level of each book's margins. The books split into two groups. FanDuel's interactions are between 1.1 and 2.0 points: its discount is specific to passing yards, and on other markets it prices close to Caesars. DraftKings is cheaper than its yards gap implies on touchdowns ($-0.72$) and interceptions ($-0.57$). BetMGM's interactions are all within 0.17 points and BetRivers' within 0.26, so these two books, like Caesars, price their menus close to uniformly. With this many observations even small deviations are statistically significant, so for these books the magnitudes are more informative than the tests.
+
+\subsection{Are the margins markups?}
+
+A low margin could reflect a mispriced line rather than a cheap one. We check this by matching each quarterback's realized statistics, built from the play-by-play, to the products and comparing the implied over probability with how often the over won (Table~\ref{tab:cal}). In no market is the difference significant, and the over wins about as often as implied overall. Closing prop prices are therefore unbiased on average, and there is no sign that books shade the over to exploit a preference for it. The margin is a markup.
+
+\begin{table}[H]
+\centering
+\caption{Calibration of closing lines: implied and realized over rates by market}
+\label{tab:cal}
+\small
+\begin{tabular}{@{}lrccc@{}}
+\toprule
+Market & Products & Implied & Actual & $z$ \\
+\midrule
+Attempts & 588 & 0.504 & 0.514 & $0.53$ \\
+Completions & 588 & 0.500 & 0.526 & $1.23$ \\
+Interceptions & 601 & 0.504 & 0.509 & $0.24$ \\
+Longest completion & 598 & 0.499 & 0.494 & $-0.27$ \\
+Touchdowns & 623 & 0.476 & 0.450 & $-1.29$ \\
+Passing yards & 607 & 0.498 & 0.523 & $1.20$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Game conditions}
+
+Weather and game type are constant within a game, so they enter only interacted with book, measuring whether a book's margin relative to Caesars on the same bet changes in games with that condition (Table~\ref{tab:cond}). Most effects are small. The clearest exception is BetRivers, which trims its margin by 0.15 to 0.18 points in windy and cold games and by about 0.1 to 0.16 in prime-time and playoff games. BetMGM's margin is somewhat higher in windy and playoff games and lower in prime time, and DraftKings' is lower in cold games. With 24 coefficients some significant ones are expected by chance, and the weather variables rest on only 11 to 15 games, so we treat these results as exploratory. The Super Bowl, the only February game, stands out descriptively: BetRivers, FanDuel, BetMGM and Caesars all charged noticeably less than in the rest of the season (FanDuel 4.9 percent against 6.3, BetRivers 5.4 against 6.8), while DraftKings did not change. Lower margins on the season's most-watched game are consistent with the finding that retail margins fall at demand peaks \citep{chevalier2003}, but with 12 products in one game this can only be suggestive.
+
+\begin{table}[H]
+\centering
+\caption{Change in each book's margin relative to Caesars in games with each condition (pp; $t$ in small type)}
+\label{tab:cond}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l r cccc@{}}
+\toprule
+Condition & Games & BetMGM & BetRivers & DraftKings & FanDuel \\
+\midrule
+Windy (15+ mph, outdoors) & 15 & $+0.114^{**}$ \scriptsize(3.0) & $-0.152^{**}$ \scriptsize(-5.6) & $+0.004$ \scriptsize(0.1) & $-0.012$ \scriptsize(-0.6) \\
+Cold (35$^\circ$F or less, outdoors) & 11 & $+0.049$ \scriptsize(0.5) & $-0.179^{**}$ \scriptsize(-6.2) & $-0.079^{**}$ \scriptsize(-2.3) & $-0.013$ \scriptsize(-0.7) \\
+Rain or snow & 27 & $+0.015$ \scriptsize(0.3) & $+0.101$ \scriptsize(1.4) & $+0.004$ \scriptsize(0.2) & $-0.005$ \scriptsize(-0.2) \\
+Prime time & 67 & $-0.069^{**}$ \scriptsize(-2.2) & $-0.100^{**}$ \scriptsize(-3.0) & $-0.006$ \scriptsize(-0.3) & $+0.009$ \scriptsize(0.4) \\
+Playoff & 13 & $+0.240^{**}$ \scriptsize(2.3) & $-0.160^{**}$ \scriptsize(-4.6) & $+0.079$ \scriptsize(0.7) & $-0.240$ \scriptsize(-1.6) \\
+Dome & 97 & $-0.045$ \scriptsize(-1.5) & $+0.022$ \scriptsize(0.6) & $-0.007$ \scriptsize(-0.3) & $+0.010$ \scriptsize(0.4) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Part 2: Pricing during the game}
+
+Once the game starts, only DraftKings and FanDuel keep quoting in most games, and their average margins move in opposite directions. On passing yards, FanDuel goes from the cheapest book before kickoff (4.9 percent) to the more expensive one in-play (6.5 percent), while DraftKings goes from 6.9 to 5.3 percent. On completions the two books' margins barely change between pregame and in-play. We study in-play pricing in four steps: how often the books change their quotes, how their margins react to events, how persistent their margins are, and when they take markets down.
+
+\subsection{How often prices change}
+
+Table~\ref{tab:stick} reports the share of consecutive five-minute snapshots in which each part of the quote changed. DraftKings changes its quote in 79 percent of snapshots on yards and 73 percent on completions; FanDuel in 47 and 38 percent. On yards both books mostly move the line, while on completions, where the line moves in whole completions, they mostly move the odds. The margin itself changes less often than the quote. The time a book last updated its market changes more often than the quote, because books re-confirm prices without changing them, so we measure stickiness with the quote itself. Because snapshots are five minutes apart, DraftKings' true frequency may be higher than measured.
+
+\begin{table}[H]
+\centering
+\caption{Share of consecutive in-play snapshots (percent) in which each part of the quote changed}
+\label{tab:stick}
+\small
+\begin{tabular}{@{}l l c c c c c r@{}}
+\toprule
+Market & Book & Quote & Line & Odds & Margin & Update time & Pairs \\
+\midrule
+Passing yards & DraftKings & 79 & 76 & 42 & 34 & 88 & 10{,}946 \\
+Passing yards & FanDuel & 47 & 46 & 21 & 19 & 51 & 11{,}980 \\
+Completions & DraftKings & 73 & 36 & 71 & 65 & 88 & 9{,}880 \\
+Completions & FanDuel & 38 & 20 & 38 & 36 & 43 & 8{,}678 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Do margins react to events?}
+
+We define three events from the play-by-play: a touchdown pass, a completion of 20 or more yards, and a completion of 40 or more yards. Each event is placed in the five-minute window in which it happened and attached to the markets of the quarterback who threw the pass. These events are not caused by the odds, so a change in price afterwards is the book's response to new information. For each book we estimate
+\[
+OR_{bpt} = \mu_{pb} + \tau_{b,s(t)} + \sum_{k=-1}^{3} \beta_k^{b} E_{p,t-k} + \theta\, Dist_{bpt} + \varepsilon_{bpt},
+\]
+where $t$ is the snapshot, $E_{p,t-k}$ indicates an event $k$ snapshots earlier, $\mu_{pb}$ is a product-by-book fixed effect so that each book is compared with its own usual margin on that bet, $\tau_{b,s(t)}$ is a book-specific effect for each fifteen-minute block of game time, and $Dist$ is the distance of the line from even money. The coefficient at $k = -1$ is a placebo, since prices should not respond to an event that has not yet happened. The two books' coefficients are estimated in the same regression, and standard errors are clustered by game.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{model_a_figure.png}
+\caption{Change in each book's in-play overround after an event, with 95 percent confidence intervals. All panels share one vertical scale.}
+\label{fig:a}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Event study tests ($p$-values). ``Same reaction'' tests that the two books' coefficients are equal for $k = 0$ to 3; ``Leads'' tests that both placebo coefficients are zero.}
+\label{tab:atests}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l r c c c r c@{}}
+\toprule
+ & & \multicolumn{3}{c}{Main specification} & No $Dist$ & \multicolumn{2}{c}{Fresh quotes only} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-6}\cmidrule(lr){7-8}
+Market & Event & $N$ & Same reaction & Leads & Same reaction & $N$ & Same reaction \\
+\midrule
+Passing yards & Touchdown pass & 27{,}773 & 0.024 & 0.111 & 0.023 & 15{,}125 & 0.142 \\
+Passing yards & Completion 20+ yds & 27{,}773 & 0.001 & 0.211 & 0.001 & 15{,}125 & $<0.001$ \\
+Passing yards & Completion 40+ yds & 27{,}773 & 0.251 & 0.317 & 0.260 & 15{,}125 & 0.008 \\
+Completions & Touchdown pass & 22{,}801 & 0.160 & 0.068 & 0.243 & 12{,}360 & 0.089 \\
+Completions & Completion 20+ yds & 22{,}801 & 0.078 & 0.100 & 0.064 & 12{,}360 & 0.019 \\
+Completions & Completion 40+ yds & 22{,}801 & 0.973 & 0.079 & 0.866 & 12{,}360 & 0.270 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Margins barely react (Figure~\ref{fig:a}). Every coefficient from $k = 0$ to 3 is within 0.03 percentage points of zero, compared with average in-play margins of 5.3 and 6.5 percent on yards and 6.6 and 7.0 percent on completions. On passing yards the two books move in opposite directions, with DraftKings edging its margin down and FanDuel edging it up after long completions, and the test that their reactions are equal is rejected after touchdowns ($p = 0.024$) and after 20-yard completions ($p = 0.001$, Table~\ref{tab:atests}). When only quotes updated in the last five minutes and after the event are used, the difference remains after 20- and 40-yard completions but not after touchdowns. No placebo coefficient is significant at the 5 percent level. Statistically, then, the books react differently on yards, but the difference is a few hundredths of a point and economically negligible. Both books absorb news by moving the line and keep the margin essentially fixed.
+
+\subsection{How persistent are margins?}
+
+To measure persistence we add the previous snapshot's overround to the regression, with a separate coefficient $\rho_b$ for each book:
+\[
+OR_{bpt} = \mu_{pb} + \tau_{b,s(t)} + \rho_b\, OR_{bp,t-1} + \beta_{0,b} E_{pt} + \beta_{1,b} E_{p,t-1} + \theta\, Dist_{bpt} + \varepsilon_{bpt}.
+\]
+Here $\rho_b$ is the share of a deviation from the book's usual margin on that bet that is still present five minutes later.
+
+\begin{table}[H]
+\centering
+\caption{Persistence $\rho$ (standard error) and half-life in five-minute snapshots. ``Quote changed'' uses only snapshots where the quote changed since the previous one.}
+\label{tab:rho}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l r c c c c c@{}}
+\toprule
+ & & & \multicolumn{2}{c}{DraftKings} & \multicolumn{2}{c}{FanDuel} & \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Market & Sample & $N$ & $\rho$ & Half-life & $\rho$ & Half-life & $p$ (equal $\rho$) \\
+\midrule
+Passing yards & All snapshots & 22{,}921 & $0.115$ (0.028) & 0.32 & $0.513$ (0.021) & 1.04 & $<0.001$ \\
+Passing yards & Quote changed & 14{,}251 & $0.021$ (0.014) & 0.18 & $0.048$ (0.017) & 0.23 & 0.220 \\
+Completions & All snapshots & 18{,}542 & $0.177$ (0.017) & 0.40 & $0.768$ (0.050) & 2.63 & $<0.001$ \\
+Completions & Quote changed & 10{,}520 & $-0.025$ (0.009) & -- & $-0.112$ (0.035) & -- & 0.019 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+FanDuel's margins are much more persistent (Table~\ref{tab:rho}). On yards, half of a FanDuel deviation is still present after five minutes, against 12 percent for DraftKings; on completions, 77 against 18 percent, which gives FanDuel a half-life of about 13 minutes while DraftKings' deviations disappear within one snapshot. When only snapshots with a changed quote are used, persistence is close to zero for both books. This shows that FanDuel's stickiness comes from how often it changes its quote and not from how it changes it: when either book re-prices, its margin returns to its usual level. Fixed effects combined with a lagged outcome bias $\rho$ downward \citep{nickell1981}, by roughly 0.06 to 0.10 with about 18 snapshots per bet, which is far too small to close the gap between the books. The event responses implied by this model are as small as in the event study.
+
+\subsection{Comparing the books at the same moment}
+
+At each snapshot where both books quote a bet, FanDuel's overround minus DraftKings' measures the gap between them at that moment. Taking this difference removes everything both books face at that moment, including the score and the clock. FanDuel is more expensive in-play by 1.15 points on yards and 0.33 on completions. On yards the gap is close to zero in the first fifteen minutes, while FanDuel's cheap pregame yards quote is still up, and about 1.3 points for the rest of the game. Regressing the gap on event indicators with product and time-block fixed effects, the yards gap widens by 0.03 to 0.04 points between five and fifteen minutes after a 20-yard completion ($p = 0.004$ for all lags together), consistent with the event study, and other events have no significant effect. On completions, the gap rises with the quarterback's team's lead, by 0.007 points per point of score margin ($t = 5.1$).
+
+An earlier version of this comparison used only the same-moment fixed effect and found the gap widening by about 0.4 points after touchdowns. That estimate was driven by quarterbacks who throw more touchdowns having larger gaps and by the gap rising after the first fifteen minutes, when most events occur. Adding product and time-block effects removes the problem.
+
+\subsection{When do books take markets down?}
+
+A book can respond to a big play by changing its price or by suspending the market for a while. The previous models use only open quotes, so we model availability directly. For every product a book had posted before kickoff (judged by the time of its last update) and every in-play snapshot, $Open_{bpt}$ equals one if the book shows the market. We estimate the event-study regression with $Open$ as the outcome, as a linear probability model, and in a second version add three measures of game state for each book: whether the quarterback's team has the ball, whether more than two minutes have passed since the last play, and how many times he has dropped back to pass in the last five minutes.
+
+DraftKings' availability follows the game closely. Holding the event terms fixed, its yards market is 8.6 points less likely to be open when the quarterback's team has the ball, and between 6 and 16 points less likely the more he has just played. It is 3.6 points more likely to be open during stoppages. FanDuel shows the same pattern much more weakly, with 2.7 points for possession and at most 6 points for recent dropbacks.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{model_d_figure.png}
+\caption{Change in the probability (percentage points) that the market is open after an event. Solid lines: no state controls. Dashed lines: with possession, stoppage and recent-dropback controls.}
+\label{fig:d}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Change in the probability (pp) that the market is open, immediately ($k = 0$) and five minutes later ($k = 1$). $^{**}$ $|t| \geq 1.96$.}
+\label{tab:d}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l l cccc cccc@{}}
+\toprule
+ & & \multicolumn{4}{c}{No state controls} & \multicolumn{4}{c}{With state controls} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+ & & \multicolumn{2}{c}{DraftKings} & \multicolumn{2}{c}{FanDuel} & \multicolumn{2}{c}{DraftKings} & \multicolumn{2}{c}{FanDuel} \\
+Market & Event & $k=0$ & $1$ & $0$ & $1$ & $0$ & $1$ & $0$ & $1$ \\
+\midrule
+Passing yards & Touchdown pass & $-11.3^{**}$ & $+6.5^{**}$ & $-5.8^{**}$ & $-1.3$ & $-3.1$ & $+0.2$ & $-4.1^{**}$ & $-2.7$ \\
+Passing yards & Completion 20+ yds & $-11.4^{**}$ & $-6.5^{**}$ & $-3.0^{**}$ & $-1.6$ & $-1.3$ & $-5.1^{**}$ & $+0.0$ & $-1.3$ \\
+Passing yards & Completion 40+ yds & $-8.3^{**}$ & $-2.2$ & $+1.7$ & $-0.8$ & $+0.8$ & $-4.2$ & $+3.8$ & $-1.5$ \\
+Completions & Touchdown pass & $-10.6^{**}$ & $+3.1^{*}$ & $-3.9^{**}$ & $-2.8$ & $-2.8$ & $-2.9^{*}$ & $-2.3$ & $-4.1^{**}$ \\
+Completions & Completion 20+ yds & $-9.2^{**}$ & $-5.4^{**}$ & $-2.3^{*}$ & $-3.0^{**}$ & $+0.8$ & $-4.2^{**}$ & $-0.4$ & $-2.8^{**}$ \\
+Completions & Completion 40+ yds & $-6.1^{*}$ & $-0.4$ & $+2.6$ & $+4.1$ & $+2.5$ & $-2.3$ & $+4.3$ & $+3.7$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Right after a touchdown pass or a 20-yard completion, DraftKings is 9 to 12 points less likely to show the market and FanDuel 2 to 6 points (Table~\ref{tab:d}, Figure~\ref{fig:d}), and the difference between the books is significant in every regression. Much of DraftKings' larger response follows from the possession pattern: with state controls, both books are about 3 to 4 points less likely to show the market right after a touchdown, while after 20-yard completions DraftKings still closes more than FanDuel five minutes later. One result does not fit cleanly: both books are more likely to have the market open in the five minutes before a long completion, and none of our state measures explains this. The long-completion results should therefore be read as changes relative to the snapshot before and treated with caution.
+
+\section{Discussion}
+
+\textbf{Menu pricing.} Before kickoff, three of the five books apply nearly the same margin to every passing market. In the language of \citet{dellavigna2019}, they price uniformly across products, even though demand for different props is unlikely to be equally price sensitive. FanDuel's pattern is different: a deep discount on one market, passing yards, which is arguably the most prominent quarterback prop, with ordinary margins elsewhere. This fits loss-leader models \citep{lal1994,rhodes2015}, in which a visible low price on one product builds a low-price image for the whole firm, and it fits pricing by demand elasticity \citep{hegarty2026}, if bettors compare prices most on the most prominent market. Without betting volumes we cannot distinguish these explanations or show that passing yards carries the most volume, so we present them as interpretations consistent with the evidence.
+
+\textbf{Margins are markups, and they do not respond to news.} Closing prices are unbiased, so the margins measure what bettors pay. Market microstructure predicts that a market maker facing traders who may be better informed widens its spread when new information arrives \citep{glosten1985,shin1993}. In-play prop margins do not widen after big plays. The books absorb the news by moving the line, which suggests that the risk of being picked off at stale prices is managed with other tools.
+
+\textbf{Two ways of managing live risk.} DraftKings and FanDuel use those other tools in different combinations. DraftKings re-prices almost continuously, keeps a lower margin, and withdraws its quotes while a quarterback's drive is in progress and after big plays, much as a market maker may stop quoting when information is arriving. FanDuel re-prices about half as often, keeps its markets up more, and charges a wider margin, which can be read as a buffer against the larger risk that its less frequently updated prices are out of date. In the price-rigidity literature, firms that change prices less often face this kind of risk and typically price with a margin for it \citep{bils2004,nakamura2008}. The two books' positions also reverse between pregame and in-play: FanDuel is the cheapest book on yards before kickoff and the more expensive one during the game, and DraftKings the opposite. A simple competition story, in which margins rise in-play because only two books quote, predicts that both books would charge more during games. DraftKings charges less, which points to deliberate positioning by each book in a different part of the market rather than market structure alone.
+
+\section{Limitations and next steps}
+
+The data contain posted prices only. We observe neither betting volumes nor stake limits, promotions, odds boosts or same-game parlays, all of which books use to price and manage risk \citep{kaunitz2017}, and the interpretations above should be read with that in mind. The sample covers one season, one position and six markets, with five books before kickoff and two during games. Snapshots are five minutes apart, so changes within a window are not observed, and coverage is incomplete in a few late games. In-play margins are measured only when markets are open, and Model D shows that availability depends on events and on possession, so open quotes after events are a selected sample. The positive pre-event coefficients for long completions in the availability model remain unexplained. Finally, Part 2 involves many coefficients, and we have emphasised joint tests and patterns that appear consistently across specifications.
+
+Natural next steps are to study the line itself as an outcome, since that is where books respond to news, to obtain volume or handle data by market to test the loss-leader interpretation directly, and to extend the sample to more seasons and positions.
+
+\bibliographystyle{apalike}
+\begin{thebibliography}{99}\small
+
+\bibitem[Baye et~al.(2004)]{baye2004} Baye, M.~R., Morgan, J., and Scholten, P. (2004). Price dispersion in the small and in the large: Evidence from an internet price comparison site. \emph{Journal of Industrial Economics}, 52(4), 463--496.
+
+\bibitem[Bils and Klenow(2004)]{bils2004} Bils, M. and Klenow, P.~J. (2004). Some evidence on the importance of sticky prices. \emph{Journal of Political Economy}, 112(5), 947--985.
+
+\bibitem[Chevalier et~al.(2003)]{chevalier2003} Chevalier, J.~A., Kashyap, A.~K., and Rossi, P.~E. (2003). Why don't prices rise during periods of peak demand? Evidence from scanner data. \emph{American Economic Review}, 93(1), 15--37.
+
+\bibitem[Croxson and Reade(2014)]{croxson2014} Croxson, K. and Reade, J.~J. (2014). Information and efficiency: Goal arrival in soccer betting. \emph{Economic Journal}, 124(575), 62--91.
+
+\bibitem[DellaVigna and Gentzkow(2019)]{dellavigna2019} DellaVigna, S. and Gentzkow, M. (2019). Uniform pricing in U.S. retail chains. \emph{Quarterly Journal of Economics}, 134(4), 2011--2084.
+
+\bibitem[Ellison and Ellison(2009)]{ellison2009} Ellison, G. and Ellison, S.~F. (2009). Search, obfuscation, and price elasticities on the internet. \emph{Econometrica}, 77(2), 427--452.
+
+\bibitem[Gabaix and Laibson(2006)]{gabaix2006} Gabaix, X. and Laibson, D. (2006). Shrouded attributes, consumer myopia, and information suppression in competitive markets. \emph{Quarterly Journal of Economics}, 121(2), 505--540.
+
+\bibitem[Glosten and Milgrom(1985)]{glosten1985} Glosten, L.~R. and Milgrom, P.~R. (1985). Bid, ask and transaction prices in a specialist market with heterogeneously informed traders. \emph{Journal of Financial Economics}, 14(1), 71--100.
+
+\bibitem[Glush(2026)]{glush2026} Glush, E. (2026). Bookmaker Margin Panel: Daily measured betting margins across 22 leagues and player-prop markets. Mendeley Data, version 1. doi:10.17632/yt3xsvk7zn.1.
+
+\bibitem[Hegarty and Whelan(2026)]{hegarty2026} Hegarty, T. and Whelan, K. (2026). Market structure and prices in online betting markets. \emph{Oxford Economic Papers}. Earlier version: CEPR Discussion Paper 18144 (2023).
+
+\bibitem[Hollenbeck et~al.(2024)]{hollenbeck2024} Hollenbeck, B., Larsen, P., and Proserpio, D. (2024). The financial consequences of legalized sports gambling. SSRN Working Paper 4903302.
+
+\bibitem[Kaunitz et~al.(2017)]{kaunitz2017} Kaunitz, L., Zhong, S., and Kreiner, J. (2017). Beating the bookies with their own numbers, and how the online sports betting market is rigged. arXiv:1710.02824.
+
+\bibitem[Lal and Matutes(1994)]{lal1994} Lal, R. and Matutes, C. (1994). Retail pricing and advertising strategies. \emph{Journal of Business}, 67(3), 345--370.
+
+\bibitem[Levitt(2004)]{levitt2004} Levitt, S.~D. (2004). Why are gambling markets organised so differently from financial markets? \emph{Economic Journal}, 114(495), 223--246.
+
+\bibitem[Montone(2021)]{montone2021} Montone, M. (2021). Optimal pricing in the online betting market. \emph{Journal of Economic Behavior and Organization}, 186, 344--363.
+
+\bibitem[Moskowitz(2021)]{moskowitz2021} Moskowitz, T.~J. (2021). Asset pricing and sports betting. \emph{Journal of Finance}, 76(6), 3153--3209.
+
+\bibitem[Nakamura and Steinsson(2008)]{nakamura2008} Nakamura, E. and Steinsson, J. (2008). Five facts about prices: A reevaluation of menu cost models. \emph{Quarterly Journal of Economics}, 123(4), 1415--1464.
+
+\bibitem[Nickell(1981)]{nickell1981} Nickell, S. (1981). Biases in dynamic models with fixed effects. \emph{Econometrica}, 49(6), 1417--1426.
+
+\bibitem[Paul and Weinbach(2002)]{paul2002} Paul, R.~J. and Weinbach, A.~P. (2002). Market efficiency and a profitable betting rule: Evidence from totals on professional football. \emph{Journal of Sports Economics}, 3(3), 256--263.
+
+\bibitem[Paul and Weinbach(2005)]{paul2005} Paul, R.~J. and Weinbach, A.~P. (2005). Bettor preferences and market efficiency in football totals markets. \emph{Journal of Economics and Finance}, 29(3), 409--415.
+
+\bibitem[Rhodes(2015)]{rhodes2015} Rhodes, A. (2015). Multiproduct retailing. \emph{Review of Economic Studies}, 82(1), 360--390.
+
+\bibitem[Sauer(1998)]{sauer1998} Sauer, R.~D. (1998). The economics of wagering markets. \emph{Journal of Economic Literature}, 36(4), 2021--2064.
+
+\bibitem[Sestovic(2017)]{sestovic2017} Sestovic, D. (2017). Bookmaker margins and favourite-longshot bias in football prediction markets. SSRN Working Paper 3035848.
+
+\bibitem[Shin(1991)]{shin1991} Shin, H.~S. (1991). Optimal betting odds against insider traders. \emph{Economic Journal}, 101(408), 1179--1185.
+
+\bibitem[Shin(1993)]{shin1993} Shin, H.~S. (1993). Measuring the incidence of insider trading in a market for state-contingent claims. \emph{Economic Journal}, 103(420), 1141--1153.
+
+\bibitem[{\v{S}}trumbelj(2016)]{strumbelj2016} {\v{S}}trumbelj, E. (2016). A comment on the bias of probabilities derived from betting odds and their use in measuring outcome uncertainty. \emph{Journal of Sports Economics}, 17(1), 12--26.
+
+\bibitem[Varian(1980)]{varian1980} Varian, H.~R. (1980). A model of sales. \emph{American Economic Review}, 70(4), 651--659.
+
+\bibitem[Whelan(2025)]{whelan2025} Whelan, K. (2025). On estimates of insider trading in sports betting. \emph{The Manchester School}.
+
+\bibitem[Woodland and Woodland(1994)]{woodland1994} Woodland, L.~M. and Woodland, B.~M. (1994). Market efficiency and the favorite-longshot bias: The baseball betting market. \emph{Journal of Finance}, 49(1), 269--279.
+
+\end{thebibliography}
+
+\end{document}

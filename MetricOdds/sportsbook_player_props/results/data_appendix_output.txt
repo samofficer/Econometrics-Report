@@ -1,0 +1,23 @@
+name strings 86, quarterbacks 69, with several spellings 14
+snapshot gaps of 5 min: 0.9994
+raw: 159655 quotes, 64 missing overround, 285 games, 69 QBs, median snapshots 37
+multi-line share by book: {'BetMGM': 0.0, 'BetRivers': 0.392, 'Caesars': 0.0, 'DraftKings': 0.0, 'FanDuel': 0.0}
+Caesars labels: common games 0; other books mean OR {'BetMGM': 7.03, 'BetRivers': 7.4, 'DraftKings': 6.2, 'FanDuel': 6.66}
+market update: pairs 203750, moved when price changed 1.0000, moved when unchanged 0.4277
+pbp: 50171 rows, play types {'pass': 21787, 'rush': 15663, 'Unknown': 4024, 'kickoff': 2842, 'punt': 2383, 'extra_point': 1180, 'field_goal': 1121, 'penalty': 1034, 'conversion': 137}, description median length 90
+wrong-game quotes dropped: 15 on 5 player-games
+book-bets without a pregame quote by start category: More than 60 minutes before kickoff: 2/240, 1 to 60 minutes before kickoff: 108/8959, Within 1 minute of kickoff: 126/4340, More than 1 minute after kickoff: 62/209
+first play is a kickoff in 285 of 285 games
+first snapshot vs kickoff: More than 60 minutes before kickoff: 6, 1 to 60 minutes before kickoff: 184, Within 1 minute of kickoff: 89, More than 1 minute after kickoff: 6; >60 min range 3.4-7.4 h
+play times: missing 91, repaired 42, far but in order 12 (at quarter start 1), quarter starts repaired 0
+score steps: {'Home Team Points': {6.0: 737, 1.0: 643, 3.0: 491, 2.0: 57, -2.0: 1, 8.0: 1}, 'Away Team Points': {6.0: 637, 1.0: 544, 3.0: 459, 2.0: 37, 4.0: 1, -2.0: 1}}; irregular games ['10 Dec 2023, Rams at Ravens']
+scores: 19 plays flagged in 1 game(s), 3 changed
+in-play snapshots with a quote, by book: {'BetMGM': 0.068, 'BetRivers': 0.069, 'Caesars': 0.078, 'DraftKings': 0.989, 'FanDuel': 0.865}; neither DK nor FD: 0
+coverage: mean 0.942, median 0.972, <90% 31, <50% 7, none 1
+staleness by book: {'DraftKings': {'stale>5': np.float64(0.271), 'fresh': np.float64(0.705), 'neg': 267}, 'FanDuel': {'stale>5': np.float64(0.606), 'fresh': np.float64(0.377), 'neg': 75}}; max offset 29s
+dist within 0.07: 0.9934
+panel rows by block: {'DraftKings': {0: 2606, 1: 2512, 2: 2523, 3: 2432, 4: 2427, 5: 2455, 6: 2653, 7: 2365, 8: 2069, 9: 1739, 10: 1285, 11: 651, 12: 151}, 'FanDuel': {0: 2724, 1: 2267, 2: 2428, 3: 2163, 4: 2111, 5: 2147, 6: 2625, 7: 2374, 8: 1919, 9: 1693, 10: 1343, 11: 731, 12: 191}}
+events season {'ev_td': 800, 'ev_c20': 1742, 'ev_c40': 283}, in panel {'ev_td': 638, 'ev_c20': 1336, 'ev_c40': 235}, completions 12427, after last snapshot 653
+availability: 2142 book-products, 399 without pregame snapshot, median delay 23s, max 8.8 min
+samples: part1 {'quotes': np.int64(13144), 'products': np.int64(3329), 'games': np.int64(283)}, panel 50584, A {'completions': 22801, 'yds': 27773}, B {'completions': 18542, 'yds': 22921}, C {'completions': 8060, 'yds': 10085}, D {'completions': 37265, 'yds': 38516}, clusters 275-284, Model B snapshots per bet median 19
+summary: part1 N 13144, OR mean 6.89; panel OR mean by book {'DraftKings': 5.9, 'FanDuel': 6.67}; per book-product median 23

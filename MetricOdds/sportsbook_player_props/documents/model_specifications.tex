@@ -1,0 +1,744 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{parskip}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=black}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=2pt,topsep=4pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newenvironment{plainterms}{\par\medskip\noindent\textbf{In plain terms.}\ }{\par\medskip}
+
+\title{Model Specifications, Variable Guide and Results:\\Pregame and In-Play Pricing of NFL Passing Props}
+\author{}
+\date{Internal working document, November 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Overview}
+%=====================================================================
+
+The paper asks how sportsbooks differ in the way they price player-prop bets. A prop bet here is a bet on a quarterback's statistic in one game, such as ``Patrick Mahomes over or under 274.5 passing yards''. Every quote has two prices, one for the over and one for the under, and the gap between those prices and fair odds is the book's margin.
+
+\textbf{Part 1 (pregame)} uses the last quote each of five books posts before kickoff and asks whether a book charges the same margin on every passing market or discounts some markets.
+
+\textbf{Part 2 (in-play)} uses DraftKings and FanDuel, the only books that keep quoting during games, and asks how they price the passing yards and completions markets while the game is played: how their margins react to touchdowns and long completions, how often they change their quotes, and when they take markets down.
+
+\begin{center}
+\begin{tabular}{@{}l L{3.6cm} L{9.5cm}@{}}
+\toprule
+Model & Name & What it does, in one sentence \\
+\midrule
+1 & Pregame fixed effects & Compares the five books on the identical pregame bet, market by market, to see which books price their menu uniformly. \\[3pt]
+A & Event study & Follows each book's in-play margin over the 20 minutes after an event and compares the two books' reactions. \\[3pt]
+B & Dynamic panel & Lets the margin carry over from one 5-minute snapshot to the next, which measures how sticky each book's pricing is, and re-estimates the event reaction. \\[3pt]
+C & Same-moment comparison & Compares the two books on the same bet at the same snapshot: how large the gap between them is, and whether it changes after events or with the game situation. \\[3pt]
+D & Market closures & Asks when each book takes a quarterback's markets down, and whether it does so after events. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Main findings so far}
+
+\begin{enumerate}
+\item \textbf{Pregame:} FanDuel discounts passing yards specifically, DraftKings discounts touchdowns and interceptions, and Caesars, BetMGM and BetRivers price their menus close to uniformly.
+\item \textbf{In-play margins barely react to events.} Every post-event coefficient in Model A is within $\pm 0.03$ percentage points, against average in-play margins of 5.3 to 7.0 percent. The two books do differ in direction for passing yards (DraftKings edges down, FanDuel edges up), and that difference is statistically significant, but it is economically tiny.
+\item \textbf{The books differ in how they manage live markets, not in how they move margins.} DraftKings changes its quote in about three out of four 5-minute snapshots, keeps a lower margin (5.3 percent on yards against FanDuel's 6.5), and pulls a quarterback's markets while his offense is on the field. FanDuel changes its quote about half as often, its margin deviations persist much longer, and it takes markets down far less in response to play.
+\end{enumerate}
+
+%=====================================================================
+\section{Data and how the samples are built}
+%=====================================================================
+
+\subsection{The two files}
+
+\textbf{Odds file} (\code{PairedOdds\_with\_Game\_ID.xlsx}): 159{,}655 rows. Each row is one over/under quote, for one book, quarterback, market and line, as captured in one \emph{snapshot}. Snapshots are taken every 5 minutes. Each row records the snapshot time (\code{Timestamp}, UTC) and the time the book last updated that market (\code{Market Update}, Eastern time).
+
+\textbf{Play-by-play file} (\code{nfl\_playbyplay\_full\_teams\_updated(RAW).csv}): 50{,}171 plays in the same 285 games of the 2023 season. Each play has a text description, a wall-clock time, the running score and the team in possession.
+
+\subsection{Problems found in the data, and how they were fixed}
+
+All of these are now handled in both scripts.
+
+\begin{enumerate}
+\item \textbf{Kickoff was mis-timed.} Kickoff was first taken to be the first odds snapshot. That is wrong in two directions. In 190 games collection started more than a minute before kickoff, usually by 1 to 20 minutes. On busy days it started at 1pm Eastern for every game, so in 6 late games (four 4:25pm games and the Sunday night game in week 18, and a Saturday wild-card game) the first snapshot is 3.5 to 7 hours before kickoff. In 6 other games collection started after kickoff, in one case by almost an hour, so some ``pregame'' quotes had in fact been updated during the game. \emph{Fix:} kickoff is the first play of the game. In all 285 games the first play is the opening kickoff, at a scheduled start time (for example 1:00, 4:05, 4:25 or 8:15pm Eastern, or 9:30am for London games). This mattered most for Part 2, where 274 pregame snapshots in 15 games had been counted as in-play, and for BetRivers in Part 1 (Section~\ref{sec:m1}).
+\item \textbf{Wrong or missing play times.} 91 plays have no time and a few carry an impossible one (one is stamped 22 hours late). \emph{Fix:} a time is repaired only if it is more than 3 minutes from the median of the 7 surrounding plays \emph{and} out of order with its neighbours; the median is used instead. 42 times were repaired and 90 of the 91 missing ones filled (the last is an empty row). Genuine pauses, such as reviews and halftime, are in order and left alone.
+\item \textbf{Quotes filed under the wrong game.} A few rows sit under a game the player was not in (Bryce Young and Jordan Love under Lions at Vikings; Tagovailoa and Wilson under Steelers at Colts), and one belongs to a player who never played. \emph{Fix:} a player-game is kept only if the player's name appears in that game's play-by-play. 15 rows in 5 player-games are dropped.
+\item \textbf{A misspelled name.} ``Zach Wislon'' is corrected to Zach Wilson.
+\item \textbf{An impossible score.} One play records a score that is higher than the score later in the game. Scores never fall, so each score is capped at the lowest score recorded later.
+\item \textbf{Ties in the main line.} When two lines are equally close to even money the lower line is used, so results never depend on row order.
+\item \textbf{Completion yards missed on some plays.} Yards were read only from ``Gain of N yards''. When a penalty, fumble or review is recorded on the same play the description reads ``Catch made by X for N yards'' instead, so 23 completions were given zero yards, including five of 20+ yards and two of 40+. \emph{Fix:} the ``Catch made by'' form is read when ``Gain of'' is absent.
+\end{enumerate}
+
+\subsection{Kickoff, the in-play window, and the snapshot grid}
+
+\textbf{Pregame quotes} are quotes last updated at or before the first play. \textbf{In-play snapshots} are snapshots after the first play and no later than the last play, numbered $n = 0, 1, 2, \dots$ within each game (the \emph{snapshot grid}). There are 10{,}014 in-play snapshots in 284 games. One game, Dolphins at Bills in week 18, has none, because collection stopped before its 8:20pm kickoff. Snapshots cover 95 percent of the average game, but less than half of the game in 7 late games.
+
+\subsection{The main line}
+
+A book sometimes shows several lines on the same bet. The \emph{main line} is the one whose fair over probability (Section~\ref{sec:vars}) is closest to 50 percent. All models use main lines only.
+
+\subsection{Sample sizes}
+
+\begin{center}
+\begin{tabular}{@{}L{3.2cm} L{7.4cm} L{4.9cm}@{}}
+\toprule
+Sample & Definition & Size \\
+\midrule
+Part 1 & Last pregame main-line quote, five books, products quoted by 2+ books & 13{,}144 quotes, 3{,}329 products, 283 games \\[3pt]
+Part 2 panel & In-play main-line quotes, DraftKings and FanDuel, yards and completions, one row per book, product and snapshot & 50{,}584 rows, 2{,}255 book-products, 284 games \\[3pt]
+Model A & Part 2 panel & Yards 27{,}773; completions 22{,}801 \\
+Model B & Part 2 rows whose previous snapshot is also open & Yards 22{,}921; completions 18{,}542 \\
+Model C & Snapshots where both books quote the bet & Yards 10{,}085; completions 8{,}060 \\
+Model D & Every in-play snapshot for every book-product quoted pregame, open or not & Yards 38{,}516; completions 37{,}265 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%=====================================================================
+\section{Variable guide}
+\label{sec:vars}
+%=====================================================================
+
+Each variable is described by what it is, how it is built, what it does in the models, and an example.
+
+\subsection{Units of observation}
+
+\textbf{Book} ($b$). Part 1: BetMGM, BetRivers, Caesars, DraftKings, FanDuel. Quotes labelled William Hill (US) are counted as Caesars. The Odds API lists that source under the name Caesars, the label is used only until 3 October 2023 and the Caesars label only from 6 October, and both price alike (working paper, Table A3). Part 2: DraftKings and FanDuel.
+
+\textbf{Product} ($p$). One quarterback, one market, one game, for example Patrick Mahomes passing yards, Chiefs vs Lions, 7 September 2023. Every book quoting a product is selling the same bet.
+
+\textbf{Market} ($m$). Passing yards, touchdowns, completions, attempts, interceptions, or longest completion. Part 2 uses yards and completions only, because FanDuel takes its other markets down within about 15 minutes of kickoff.
+
+\textbf{Snapshot} ($t$). One 5-minute capture of all quotes. In Part 2, $t$ is the position on the game's snapshot grid.
+
+\subsection{Overround (outcome in Model 1 and Models A to C)}
+
+\textit{What it is.} The book's margin on a bet, in percentage points (pp).
+
+\textit{How it is built.} American odds are converted to decimal odds $D$, then to a break-even probability $q = 1/D$. For an over/under pair,
+\[
+\text{Overround} = q^{\text{over}} + q^{\text{under}} - 1 .
+\]
+
+\textit{Example.} Both sides at $-110$: $q = 110/210 = 0.5238$, so the overround is 4.76 percent. Both at $-115$: 6.98 percent. Fair prices: zero. A coefficient of $+0.03$ means the margin rises by three hundredths of a point, for example from 6.45 to 6.48 percent.
+
+\subsection{Market open (outcome in Model D)}
+
+\textit{What it is.} $Open_{bpt} = 1$ if book $b$ shows any quote for product $p$ at snapshot $t$, and 0 if not. Coefficients are scaled to percentage points of probability.
+
+\textit{How it is built.} For every book-product whose market was last updated at or before kickoff, check every in-play snapshot of the game. Pregame availability is inferred from the update time: 399 of these book-products have no snapshot before kickoff, because in their games collection began just after kickoff; they first appear a median of 25 seconds after kickoff.
+
+\textit{Example.} DraftKings' Mahomes yards market is open at 26 of the 34 in-play snapshots of the week 1 game.
+
+\textit{Caution.} FanDuel shows no market at all, for any player, in 13 percent of in-play snapshots (DraftKings 1 percent). The two books are never blank at the same time, so this is not a gap in data collection overall, but it could be either a FanDuel-wide suspension or a FanDuel-only feed gap. Model D is re-run without those snapshots.
+
+\subsection{Fair over probability and distance from even}
+
+$p^{\text{over}} = q^{\text{over}} / (q^{\text{over}} + q^{\text{under}})$ is the implied probability of the over once the margin is removed. $Dist = |p^{\text{over}} - 0.5|$ is how far the line is from a 50/50 bet. It chooses the main line, and it is a control in Models A and B, because overround is a clean margin measure only near even money. In-play main lines stay close to even (99 percent within 0.07), so this control changes little.
+
+\subsection{Staleness and quote changes}
+
+$Stale_{bpt}$ is the minutes since the book last updated the quote. It defines the ``fresh'' robustness sample in Model A: the quote was updated within 5 minutes of the snapshot \emph{and} after the quarterback's most recent touchdown or 20+ yard completion, so a price set before an event is never counted as a post-event price. 70 percent of DraftKings' in-play quotes and 38 percent of FanDuel's are fresh. In 342 quotes the update time is up to 30 seconds after the snapshot time, a clock offset between the two columns; these are treated as just updated.
+
+An update time can change without the quote changing: the book re-confirms its price. So stickiness is measured with the quote itself: the line, either price, or the overround changing between consecutive snapshots.
+
+\subsection{Event indicators, leads and lags}
+
+$E_{p,t-k} = 1$ if an event involving product $p$'s quarterback happened $k$ snapshots before $t$. Completions are read from the play descriptions (final ruling after replay reviews; plays cancelled by penalty skipped).
+
+\begin{center}
+\begin{tabular}{@{}l L{7.4cm} r r@{}}
+\toprule
+Event & Rule & Season & In panel \\
+\midrule
+Touchdown pass & Completion ending in a touchdown by the receiver & 800 & 638 \\
+Completion 20+ yds & Gain of 20 yards or more & 1{,}742 & 1{,}336 \\
+Completion 40+ yds & Gain of 40 yards or more & 283 & 235 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+``In panel'' counts 5-minute windows with at least one such event for a quarterback in the Part 2 panel. 653 completions happen after a game's last snapshot and cannot be used.
+
+Each event is placed in the first snapshot at or after it. Mahomes' touchdown at 01:12:35 belongs to the 01:15 snapshot, so there $k = 0$, at 01:20 $k = 1$, and so on.
+
+\begin{center}
+\begin{tabular}{@{}c L{12.5cm}@{}}
+\toprule
+$k$ & Meaning \\
+\midrule
+$-1$ & \textbf{Lead (placebo).} The event happens in the \emph{next} 5 minutes. Prices should not react to something that has not happened \\
+0 & The event happened in the 5 minutes before this snapshot \\
+1, 2, 3 & 5--10, 10--15, 15--20 minutes before \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A touchdown is not caused by the odds, so a change in price after it is the book reacting to new information.
+
+\subsection{Book indicators}
+
+$DK_b = 1$ for DraftKings, $FD_b = 1$ for FanDuel. Multiplying an event indicator by a book indicator gives a separate reaction for each book.
+
+\subsection{Game time}
+
+$minute_t$ is minutes since kickoff. $s(t)$ groups it into 15-minute blocks, with everything from 180 minutes pooled. Used as book $\times$ time effects.
+
+\subsection{Game state}
+
+\begin{center}
+\begin{tabular}{@{}l L{8.2cm} l@{}}
+\toprule
+Variable & Definition & Used in \\
+\midrule
+$Margin_{gt}$ & Quarterback's team score minus opponent's, after the last play before snapshot $t$ & C \\
+$Progress_{pt}$ & Quarterback's yards (or completions) so far, divided by the pregame consensus line (average of all books' last pregame main lines) & C \\
+$OwnBall_{pt}$ & 1 if the quarterback's team had the ball on the last play & D \\
+$Break_{t}$ & 1 if more than 2 minutes have passed since the last play & D \\
+$Plays5_{pt}$ & Quarterback's dropbacks in the 5 minutes before the snapshot, capped at 5 & D \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These are all changed by events (a touchdown changes the score and gives the ball to the other team), so they are never controls in the main event regressions. They appear in Model C to describe when the gap is larger, and in a second version of Model D to separate closures caused by the event from closures that simply follow possession.
+
+\subsection{Fixed effects}
+
+A fixed effect is a separate intercept for each group. It removes everything constant within the group, so the model uses only variation inside groups. All of these control for player differences.
+
+\begin{center}
+\begin{tabular}{@{}l l L{8.5cm}@{}}
+\toprule
+Fixed effect & Used in & What it removes \\
+\midrule
+$\lambda_p$: product & 1, C & Anything shared by all books quoting the same bet: player, opponent, weather, injury news, the usual price of that market. In C, the usual gap between the books on that bet \\[3pt]
+$\mu_{pb}$: product $\times$ book & A, B, D & Each book's normal margin (or availability) on that bet. Every reaction is measured against the book's own baseline \\[3pt]
+$\tau_{b,s(t)}$: book $\times$ time block & A, B, D & Each book's usual drift as a game goes on \\[3pt]
+$\tau_{s(t)}$: time block & C & How the gap between the books usually changes as a game goes on \\[3pt]
+$\lambda_{pt}$: product $\times$ snapshot & C & Everything both books face on that bet at that moment. Leaves only the gap \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Standard errors} are clustered by game in every model: all quotes in a game respond to the same plays, so they are not independent. There are 277 to 284 clusters.
+
+%=====================================================================
+\section{Model 1: Pregame fixed effects}
+\label{sec:m1}
+%=====================================================================
+
+\begin{plainterms}
+Compare the books on every pregame bet that at least two of them quote, and ask whether each book's gap from Caesars is the same in every market. If it is, the book uses one margin for its whole menu.
+\end{plainterms}
+
+\[
+OR_{bp} = \alpha_b + \delta_{bm} + \lambda_{p} + \varepsilon_{bp}
+\]
+
+\begin{center}
+\begin{tabular}{@{}l L{12.2cm}@{}}
+\toprule
+Term & Meaning \\
+\midrule
+$OR_{bp}$ & Overround of book $b$'s last pregame main-line quote on product $p$ \\
+$\alpha_b$ & Book $b$'s margin minus Caesars' on passing yards \\
+$\delta_{bm}$ & How much that gap changes in market $m$. A uniform pricer has all $\delta_{bm}$ near zero \\
+$\lambda_p$ & Product fixed effect \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Results} ($N = 13{,}144$, 3{,}329 products, 283 games):
+\begin{itemize}
+\item All four books are cheaper than Caesars on passing yards: BetMGM $-0.74$ (0.02), BetRivers $-0.95$ (0.04), DraftKings $-0.90$ (0.01), FanDuel $-2.88$ (0.03) points.
+\item The joint test that every $\delta_{bm} = 0$ is rejected ($F = 374.2$). Within $R^2$ is 0.825 with the interactions and 0.586 with book effects only.
+\item FanDuel's interactions are $+1.14$ to $+2.01$: it discounts passing yards and prices its other markets close to Caesars.
+\item DraftKings is cheaper than its yards gap implies on touchdowns ($-0.72$) and interceptions ($-0.55$).
+\item BetMGM's interactions are within $\pm 0.14$ and BetRivers' within $\pm 0.24$: both are close to uniform pricers.
+\item With the corrected kickoff, BetRivers' yards gap shrank by about 0.2 points, because many of its last pregame quotes in late games had been cut off at the 1pm collection start. No other conclusion changed.
+\item Counting William Hill (US) as Caesars adds 744 quotes and 22 products. The book effects move by 0.02 to 0.03 points. BetRivers' longest-completion interaction is now significant only at the 10 percent level ($-0.08$), and DraftKings' becomes significant at that level ($+0.03$). No other conclusion changes.
+\end{itemize}
+
+%=====================================================================
+\section{Model A: Event study}
+%=====================================================================
+
+\begin{plainterms}
+For each book separately, compare its margin on a bet in the snapshots after a touchdown or long completion with its usual margin on the same bet at that stage of a game. Plot the difference against snapshots since the event, one line per book, and ask whether the two lines differ.
+\end{plainterms}
+
+\[
+OR_{bpt} = \mu_{pb} + \tau_{b,s(t)} + \sum_{k=-1}^{3} \beta_k^{DK} \big(E_{p,t-k} DK_b\big) + \sum_{k=-1}^{3} \beta_k^{FD} \big(E_{p,t-k} FD_b\big) + \theta\, Dist_{bpt} + \varepsilon_{bpt}
+\]
+
+\begin{center}
+\begin{tabular}{@{}l L{12.2cm}@{}}
+\toprule
+Term & Meaning \\
+\midrule
+$\beta_k^{DK}$, $\beta_k^{FD}$ & Each book's margin $k$ snapshots after an event, relative to its own baseline for that bet and that stage of the game \\
+$\beta_{-1}$ & Lead (placebo), should be zero \\
+$\mu_{pb}$, $\tau_{b,s(t)}$, $Dist$ & Book's baseline on the bet; book's drift through a game; mechanical change in overround \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Reading a coefficient.} $\beta_2^{FD} = +0.026$ for yards after a 20-yard completion means that 10 to 15 minutes after such a play, FanDuel's margin on that quarterback's yards bet is 0.026 points above its usual level.
+
+\textbf{Tests.} Same reaction: $\beta_k^{DK} = \beta_k^{FD}$ for $k = 0..3$ jointly. Placebo: both leads zero. \textbf{Robustness:} without $Dist$; fresh quotes only.
+
+\textbf{Checks.} Coefficients reproduced exactly with \code{linearmodels} PanelOLS and with explicit dummies. Event placement checked by hand against the play-by-play.
+
+\begin{table}[H]
+\centering
+\caption{Model A coefficients, pp of overround, standard errors clustered by game. $^{*}$ $|t| \geq 1.645$, $^{**}$ $|t| \geq 1.96$.}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}l ccccc ccccc@{}}
+\toprule
+ & \multicolumn{5}{c}{DraftKings} & \multicolumn{5}{c}{FanDuel} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+Event & $k=-1$ & $0$ & $1$ & $2$ & $3$ & $k=-1$ & $0$ & $1$ & $2$ & $3$ \\
+\midrule
+\multicolumn{11}{@{}l}{\textit{Passing yards}} \\
+Touchdown pass & $+0.006$ & $+0.000$ & $-0.013^{**}$ & $-0.000$ & $-0.001$ & $+0.030^{*}$ & $+0.014$ & $+0.020^{*}$ & $-0.003$ & $-0.006$ \\
+ & \scriptsize (0.012) & \scriptsize (0.010) & \scriptsize (0.004) & \scriptsize (0.004) & \scriptsize (0.003) & \scriptsize (0.016) & \scriptsize (0.012) & \scriptsize (0.011) & \scriptsize (0.006) & \scriptsize (0.005) \\
+Completion 20+ yds & $+0.011$ & $+0.002$ & $-0.018^{**}$ & $-0.007^{**}$ & $-0.001$ & $+0.008$ & $+0.002$ & $+0.009$ & $+0.026^{**}$ & $+0.006$ \\
+ & \scriptsize (0.008) & \scriptsize (0.008) & \scriptsize (0.004) & \scriptsize (0.003) & \scriptsize (0.002) & \scriptsize (0.010) & \scriptsize (0.010) & \scriptsize (0.008) & \scriptsize (0.007) & \scriptsize (0.004) \\
+Completion 40+ yds & $+0.036$ & $-0.000$ & $-0.029^{**}$ & $-0.001$ & $-0.002$ & $-0.013$ & $-0.025$ & $+0.009$ & $+0.008$ & $+0.003$ \\
+ & \scriptsize (0.024) & \scriptsize (0.017) & \scriptsize (0.009) & \scriptsize (0.011) & \scriptsize (0.004) & \scriptsize (0.021) & \scriptsize (0.021) & \scriptsize (0.019) & \scriptsize (0.013) & \scriptsize (0.009) \\
+\midrule
+\multicolumn{11}{@{}l}{\textit{Completions}} \\
+Touchdown pass & $+0.011$ & $-0.006$ & $+0.001$ & $-0.011$ & $-0.019$ & $-0.040^{**}$ & $-0.026$ & $-0.029^{*}$ & $+0.013$ & $+0.014$ \\
+ & \scriptsize (0.017) & \scriptsize (0.017) & \scriptsize (0.016) & \scriptsize (0.016) & \scriptsize (0.018) & \scriptsize (0.018) & \scriptsize (0.016) & \scriptsize (0.016) & \scriptsize (0.013) & \scriptsize (0.014) \\
+Completion 20+ yds & $+0.015$ & $-0.004$ & $-0.008$ & $-0.019$ & $-0.018$ & $-0.017^{**}$ & $-0.004$ & $+0.013$ & $+0.021^{**}$ & $+0.021^{**}$ \\
+ & \scriptsize (0.012) & \scriptsize (0.014) & \scriptsize (0.013) & \scriptsize (0.013) & \scriptsize (0.013) & \scriptsize (0.009) & \scriptsize (0.010) & \scriptsize (0.010) & \scriptsize (0.010) & \scriptsize (0.009) \\
+Completion 40+ yds & $+0.023$ & $-0.029$ & $+0.006$ & $-0.003$ & $-0.020$ & $-0.043^{**}$ & $-0.013$ & $+0.018$ & $+0.011$ & $+0.001$ \\
+ & \scriptsize (0.022) & \scriptsize (0.024) & \scriptsize (0.024) & \scriptsize (0.037) & \scriptsize (0.030) & \scriptsize (0.020) & \scriptsize (0.020) & \scriptsize (0.019) & \scriptsize (0.020) & \scriptsize (0.021) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Model A tests ($p$-values).}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l r c c c r c@{}}
+\toprule
+ & & \multicolumn{3}{c}{Main specification} & No $Dist$ & \multicolumn{2}{c}{Fresh quotes only} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-6}\cmidrule(lr){7-8}
+Market & Event & $N$ & Same reaction & Leads & Same reaction & $N$ & Same reaction \\
+\midrule
+Passing yards & Touchdown pass & 27{,}773 & 0.024 & 0.111 & 0.023 & 15{,}125 & 0.142 \\
+Passing yards & Completion 20+ yds & 27{,}773 & 0.001 & 0.211 & 0.001 & 15{,}125 & $<0.001$ \\
+Passing yards & Completion 40+ yds & 27{,}773 & 0.251 & 0.317 & 0.260 & 15{,}125 & 0.008 \\
+Completions & Touchdown pass & 22{,}801 & 0.160 & 0.068 & 0.243 & 12{,}360 & 0.089 \\
+Completions & Completion 20+ yds & 22{,}801 & 0.078 & 0.100 & 0.064 & 12{,}360 & 0.019 \\
+Completions & Completion 40+ yds & 22{,}801 & 0.973 & 0.079 & 0.866 & 12{,}360 & 0.270 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{model_a_figure.png}
+\caption{Model A response paths with 95 percent confidence intervals. All panels share one vertical scale.}
+\end{figure}
+
+\textbf{What Model A says.}
+\begin{enumerate}
+\item \textbf{Margins barely move after events.} Every coefficient from $k = 0$ to 3 is within $\pm 0.03$ points, against average in-play overrounds of 5.26 (DraftKings) and 6.45 percent (FanDuel) on yards and 6.62 and 6.95 percent on completions.
+\item \textbf{On yards the books move in opposite directions.} After long completions DraftKings edges its margin down and FanDuel edges it up. The joint test of identical reactions rejects for yards after a touchdown ($p = 0.024$) and after a 20-yard completion ($p = 0.001$). With fresh quotes only, it rejects on yards after 20- and 40-yard completions but not after touchdowns ($p = 0.142$), and on completions after a 20-yard completion.
+\item \textbf{No lead is significant at 5 percent} (smallest $p = 0.068$), so there is no sign of timing errors.
+\item \textbf{The $Dist$ control hardly matters}, because in-play main lines stay near even.
+\end{enumerate}
+
+%=====================================================================
+\section{Price stickiness}
+\label{sec:sticky}
+%=====================================================================
+
+Stickiness means how rarely, or how slowly, a firm changes its price. It is measured three ways.
+
+\textbf{1. Frequency of change.} The share of consecutive open snapshots in which the quote changed.
+
+\begin{table}[H]
+\centering
+\caption{Share of consecutive in-play snapshots (percent) in which each part of the quote changed.}
+\footnotesize
+\begin{tabular}{@{}l l c c c c c r@{}}
+\toprule
+Market & Book & Quote & Line & Odds & Margin & Update time & Pairs \\
+\midrule
+Passing yards & DraftKings & 79 & 76 & 42 & 34 & 88 & 10{,}946 \\
+Passing yards & FanDuel & 47 & 46 & 21 & 19 & 51 & 11{,}980 \\
+Completions & DraftKings & 73 & 36 & 71 & 65 & 88 & 9{,}880 \\
+Completions & FanDuel & 38 & 20 & 38 & 36 & 43 & 8{,}678 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+DraftKings changes its quote in about three snapshots out of four, FanDuel in about two out of five. On yards both books mostly move the \emph{line}; on completions, where lines move in whole completions, they mostly move the \emph{odds}. The update time changes more often than the quote, which is why update times are not used to measure stickiness. Because snapshots are 5 minutes apart, DraftKings' true frequency may be higher than measured.
+
+\textbf{2. Persistence, $\rho$ from Model B.} The share of a margin deviation still present 5 minutes later.
+
+\textbf{3. Speed of reaction.} How quickly the event responses in Models A and B fade.
+
+%=====================================================================
+\section{Model B: Dynamic panel}
+%=====================================================================
+
+\begin{plainterms}
+This snapshot's margin is partly last snapshot's margin carried forward, plus whatever an event adds. The carried-over share, $\rho$, measures how sticky each book's pricing is. The event coefficients give the immediate jolt, and $\rho$ how long it lasts.
+\end{plainterms}
+
+\[
+OR_{bpt} = \mu_{pb} + \tau_{b,s(t)} + \rho_b\, OR_{bp,t-1} + \beta_{0,b}\, E_{pt} + \beta_{1,b}\, E_{p,t-1} + \theta\, Dist_{bpt} + \varepsilon_{bpt}
+\]
+
+Every coefficient with a subscript $b$ is estimated separately for each book inside one regression. This is the same model as writing FanDuel's coefficients plus DraftKings' differences; it is just easier to read.
+
+\begin{center}
+\begin{tabular}{@{}l L{12.2cm}@{}}
+\toprule
+Term & Meaning \\
+\midrule
+$OR_{bp,t-1}$ & Same book, same bet, previous snapshot. The row is used only if the market was open in both snapshots \\
+$\rho_b$ & Persistence: the share of a deviation from the book's usual margin that survives 5 minutes \\
+$\beta_{0,b}, \beta_{1,b}$ & Immediate effect of an event in this window and in the previous one \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Reading the event coefficients.} With a lagged outcome, $\beta_1$ is not the effect one snapshot later, because part of the earlier jolt carries forward. The change in margin $h$ snapshots after a single event (the dynamic multiplier) is
+\[
+m_0 = \beta_0, \qquad m_1 = \beta_1 + \rho\,\beta_0, \qquad m_h = \rho\, m_{h-1} \ (h \geq 2).
+\]
+The half-life is $\ln 0.5 / \ln \rho$ snapshots. Confidence intervals for the multipliers come from 20{,}000 draws from the estimated coefficients and their clustered covariance. \textit{Example:} with $\rho = 0.8$, $\beta_0 = 0.03$, $\beta_1 = 0.01$, the multipliers are 0.030, 0.034, 0.027, 0.022 and the half-life is 3.1 snapshots (about 16 minutes).
+
+\textbf{Checks.} Reproduced exactly with the lag built by an explicit merge and estimated with \code{linearmodels}.
+
+\begin{table}[H]
+\centering
+\caption{Model B persistence $\rho$ (standard error) and half-life in snapshots. ``Quote changed'' keeps only snapshots where the quote changed since the previous one.}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l r c c c c c@{}}
+\toprule
+ & & & \multicolumn{2}{c}{DraftKings} & \multicolumn{2}{c}{FanDuel} & \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Market & Sample & $N$ & $\rho$ & Half-life & $\rho$ & Half-life & $p$ (equal $\rho$) \\
+\midrule
+Passing yards & All snapshots & 22{,}921 & $0.115$ (0.028) & 0.32 & $0.513$ (0.021) & 1.04 & $<0.001$ \\
+Passing yards & Quote changed & 14{,}251 & $0.021$ (0.014) & 0.18 & $0.048$ (0.017) & 0.23 & 0.220 \\
+Completions & All snapshots & 18{,}542 & $0.177$ (0.017) & 0.40 & $0.768$ (0.050) & 2.63 & $<0.001$ \\
+Completions & Quote changed & 10{,}520 & $-0.025$ (0.009) & -- & $-0.112$ (0.035) & -- & 0.019 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Model B dynamic multipliers (pp of overround), all snapshots. $p$ tests that both event coefficients are equal across books.}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l ccc ccc c@{}}
+\toprule
+ & & \multicolumn{3}{c}{DraftKings} & \multicolumn{3}{c}{FanDuel} & \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Market & Event & $m_0$ & $m_1$ & $m_2$ & $m_0$ & $m_1$ & $m_2$ & $p$ \\
+\midrule
+Passing yards & Touchdown pass & $+0.012$ & $+0.001$ & $+0.000$ & $-0.015$ & $-0.005$ & $-0.003$ & 0.065 \\
+Passing yards & Completion 20+ yds & $+0.003$ & $+0.000$ & $+0.000$ & $-0.008$ & $-0.018$ & $-0.009$ & 0.077 \\
+Passing yards & Completion 40+ yds & $+0.004$ & $-0.002$ & $-0.000$ & $-0.011$ & $-0.013$ & $-0.007$ & 0.550 \\
+Completions & Touchdown pass & $-0.027$ & $-0.006$ & $-0.001$ & $-0.014$ & $-0.035$ & $-0.027$ & 0.402 \\
+Completions & Completion 20+ yds & $-0.010$ & $-0.010$ & $-0.002$ & $-0.004$ & $-0.002$ & $-0.001$ & 0.856 \\
+Completions & Completion 40+ yds & $-0.035$ & $+0.012$ & $+0.002$ & $-0.003$ & $+0.004$ & $+0.003$ & 0.566 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{model_b_figure.png}
+\caption{Model B dynamic multipliers with simulated 95 percent intervals.}
+\end{figure}
+
+\textbf{What Model B says.}
+\begin{enumerate}
+\item \textbf{FanDuel's margins are much stickier.} On yards, 51 percent of a FanDuel margin deviation survives 5 minutes against 12 percent for DraftKings; on completions, 77 against 18 percent. The half-life of a FanDuel deviation on completions is 2.6 snapshots (about 13 minutes); DraftKings' deviations are gone within one snapshot. The difference is significant ($p < 0.001$).
+\item \textbf{The stickiness comes from how often FanDuel changes its quote, not from how it changes it.} When only snapshots with a changed quote are used, persistence is close to zero for both books on yards (0.02 and 0.05, not significantly different) and slightly negative on completions. When either book does change its quote, the margin returns to its usual level.
+\item \textbf{The event reaction is as small as in Model A}, and the two books' reactions are not significantly different ($p$ from 0.065 to 0.85).
+\end{enumerate}
+
+\textbf{Econometric issues.}
+\begin{itemize}
+\item \textbf{Nickell bias.} Fixed effects with a lagged outcome bias $\hat\rho$ downward by roughly $(1+\rho)/(T-1)$, where $T$ is the number of usable snapshots per bet, about 18 here. The bias is therefore around 0.06 to 0.10, which is not enough to reverse the gap between the books.
+\item \textbf{The lag absorbs part of the reaction}, since $OR_{t-1}$ is itself affected by an event at $t-1$. This is why event effects are read through the multipliers and why Model A is the main event specification.
+\item \textbf{Selection on consecutive open snapshots.} A row needs the market open in the previous snapshot too, so snapshots right after a closure drop out.
+\end{itemize}
+
+%=====================================================================
+\section{Model C: Same-moment comparison}
+%=====================================================================
+
+\begin{plainterms}
+At each snapshot where both books quote a bet, take FanDuel's margin minus DraftKings'. Model C asks how big that gap is on average, how it moves through a game, whether it changes after an event, and whether it depends on the score or on how close the quarterback is to his line.
+\end{plainterms}
+
+\subsection{Correction to the earlier specification}
+
+The first version of Model C used only the product $\times$ snapshot fixed effect. That removes everything common to the two books at that moment, but it does not compare the gap with its own usual level for that bet or that stage of the game. Two things then leak into the event coefficients: quarterbacks who throw more touchdowns happen to have larger FanDuel--DraftKings gaps, and the yards gap jumps after the first 15 minutes, when most events happen. That version showed the yards gap widening by about 0.35 to 0.40 points after a touchdown, which contradicted Model A. With product and time-block effects added, the effect falls to about 0.04 points, in line with Model A. The corrected model is:
+
+\[
+Gap_{pt} = OR_{FD,pt} - OR_{DK,pt} = \lambda_p + \tau_{s(t)} + \sum_{k=-1}^{3} \delta_k E_{p,t-k} + \varepsilon_{pt}
+\]
+
+\begin{center}
+\begin{tabular}{@{}l L{12.2cm}@{}}
+\toprule
+Term & Meaning \\
+\midrule
+$Gap_{pt}$ & FanDuel's overround minus DraftKings' on the same bet at the same snapshot. Taking the difference is exactly the product $\times$ snapshot fixed effect (checked numerically) \\
+$\lambda_p$ & The usual gap on that bet \\
+$\tau_{s(t)}$ & How the gap usually moves through a game \\
+$\delta_k$ & Change in the gap $k$ snapshots after an event \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A second regression replaces the events with $Margin$ and $Progress$, with the same fixed effects, to describe when the gap is larger.
+
+\subsection{Results}
+
+\textbf{Average gap.} FanDuel is more expensive in-play: by 1.15 points on yards (s.e. 0.06) and 0.33 on completions (0.01). On yards the gap is near zero in the first 15 minutes ($-0.07$), when FanDuel's cheap pregame yards price is still up, and then about 1.3 points for the rest of the game. On completions it grows steadily, from 0.16 in the first 15 minutes to about 0.6 at the end.
+
+\begin{table}[H]
+\centering
+\caption{Model C: change in the FanDuel minus DraftKings gap (pp) after an event, with product and time-block effects. Standard errors in parentheses. Last column: $p$-value for $\delta_0 = \dots = \delta_3 = 0$.}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}l l ccccc c@{}}
+\toprule
+Market & Event & $k=-1$ & $0$ & $1$ & $2$ & $3$ & $p$ \\
+\midrule
+Passing yards & Touchdown pass & $+0.035$ & $+0.039^{*}$ & $+0.027$ & $-0.008$ & $-0.007$ & 0.069 \\
+ & & \scriptsize (0.030) & \scriptsize (0.022) & \scriptsize (0.017) & \scriptsize (0.009) & \scriptsize (0.009) & \\
+Passing yards & Completion 20+ yds & $+0.009$ & $+0.002$ & $+0.028^{**}$ & $+0.040^{**}$ & $+0.014^{*}$ & 0.004 \\
+ & & \scriptsize (0.018) & \scriptsize (0.019) & \scriptsize (0.012) & \scriptsize (0.010) & \scriptsize (0.007) & \\
+Passing yards & Completion 40+ yds & $-0.049$ & $-0.015$ & $+0.045$ & $+0.010$ & $+0.005$ & 0.548 \\
+ & & \scriptsize (0.046) & \scriptsize (0.034) & \scriptsize (0.030) & \scriptsize (0.024) & \scriptsize (0.013) & \\
+Completions & Touchdown pass & $-0.048$ & $-0.006$ & $-0.021$ & $+0.049^{*}$ & $+0.040$ & 0.202 \\
+ & & \scriptsize (0.030) & \scriptsize (0.032) & \scriptsize (0.028) & \scriptsize (0.025) & \scriptsize (0.029) & \\
+Completions & Completion 20+ yds & $-0.009$ & $-0.001$ & $+0.028$ & $+0.049^{**}$ & $+0.038^{*}$ & 0.081 \\
+ & & \scriptsize (0.019) & \scriptsize (0.022) & \scriptsize (0.021) & \scriptsize (0.019) & \scriptsize (0.022) & \\
+Completions & Completion 40+ yds & $-0.069^{*}$ & $+0.021$ & $+0.013$ & $+0.072$ & $+0.019$ & 0.779 \\
+ & & \scriptsize (0.039) & \scriptsize (0.041) & \scriptsize (0.040) & \scriptsize (0.059) & \scriptsize (0.051) & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{model_c_figure.png}
+\caption{Model C: change in the gap after an event, 95 percent intervals.}
+\end{figure}
+
+\textbf{What Model C says.}
+\begin{enumerate}
+\item The gap widens slightly after a 20-yard completion on yards (about 0.03 to 0.04 points at 5 to 15 minutes, joint $p = 0.004$). This matches Model A: DraftKings edges down while FanDuel edges up. Other events are not significant.
+\item \textbf{State dependence.} On completions, the gap rises by 0.007 points for every point the quarterback's team leads by ($t = 5.1$): FanDuel charges relatively more when the team is ahead. On yards, the gap rises as the quarterback approaches his line (0.19 points per full line, $t = 2.4$). These are descriptive, not causal.
+\end{enumerate}
+
+%=====================================================================
+\section{Model D: Market closures}
+\label{sec:D}
+%=====================================================================
+
+\begin{plainterms}
+After a big play a book can change its price or take the market down for a while. Models A to C only see open markets. Model D measures availability: how much more or less likely each book is to show a quarterback's market at a snapshot.
+\end{plainterms}
+
+\[
+Open_{bpt} = \mu_{pb} + \tau_{b,s(t)} + \sum_{k=-1}^{3} \pi_k^{DK} \big(E_{p,t-k} DK_b\big) + \sum_{k=-1}^{3} \pi_k^{FD} \big(E_{p,t-k} FD_b\big) \;\big[+\, \text{state controls}\big] + \varepsilon_{bpt}
+\]
+
+\begin{center}
+\begin{tabular}{@{}l L{12.2cm}@{}}
+\toprule
+Term & Meaning \\
+\midrule
+$Open_{bpt}$ & 1 if the market is showing, scaled so coefficients are percentage points of probability \\
+$\pi_k^{b}$ & Change in the probability that book $b$ shows the market $k$ snapshots after an event \\
+State controls & $OwnBall$, $Break$ and $Plays5$, each separately for each book (second version only) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Estimated as a linear probability model (OLS on a 0/1 outcome), because a logit with thousands of fixed effects is biased (the incidental parameters problem). Three versions: all snapshots; excluding snapshots where the book shows nothing at all; and with state controls.
+
+\subsection{When the books take markets down}
+
+The state-controlled regression shows what drives availability (yards market, pp of probability):
+
+\begin{center}
+\begin{tabular}{@{}l r r@{}}
+\toprule
+ & DraftKings & FanDuel \\
+\midrule
+Quarterback's team has the ball & $-8.6$ (1.0) & $-2.7$ (0.8) \\
+More than 2 minutes since the last play & $+3.6$ (0.7) & $-0.2$ (1.0) \\
+1 dropback in the last 5 minutes & $-5.8$ (1.1) & $+1.0$ (1.1) \\
+2 dropbacks & $-9.4$ (1.3) & $-0.5$ (1.2) \\
+3 dropbacks & $-11.2$ (1.5) & $-3.6$ (1.4) \\
+4 dropbacks & $-15.5$ (2.0) & $-4.9$ (1.9) \\
+5 or more & $-9.5$ (2.8) & $-6.1$ (2.3) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+DraftKings takes a quarterback's markets down while his offense is on the field, the more so the more he has just played, and reopens them during stoppages. FanDuel does this far less.
+
+\subsection{After events}
+
+\begin{table}[H]
+\centering
+\caption{Model D: change in the probability the market is open (pp), at $k = 0$ and $k = 1$. $^{**}$ $|t| \geq 1.96$.}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l l cccc cccc@{}}
+\toprule
+ & & \multicolumn{4}{c}{All snapshots} & \multicolumn{4}{c}{With state controls} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+ & & \multicolumn{2}{c}{DraftKings} & \multicolumn{2}{c}{FanDuel} & \multicolumn{2}{c}{DraftKings} & \multicolumn{2}{c}{FanDuel} \\
+Market & Event & $k=0$ & $1$ & $0$ & $1$ & $0$ & $1$ & $0$ & $1$ \\
+\midrule
+Passing yards & Touchdown pass & $-11.3^{**}$ & $+6.5^{**}$ & $-5.8^{**}$ & $-1.3$ & $-3.1$ & $+0.2$ & $-4.1^{**}$ & $-2.7$ \\
+Passing yards & Completion 20+ yds & $-11.4^{**}$ & $-6.5^{**}$ & $-3.0^{**}$ & $-1.6$ & $-1.3$ & $-5.1^{**}$ & $+0.0$ & $-1.3$ \\
+Passing yards & Completion 40+ yds & $-8.3^{**}$ & $-2.2$ & $+1.7$ & $-0.8$ & $+0.8$ & $-4.2$ & $+3.8$ & $-1.5$ \\
+Completions & Touchdown pass & $-10.6^{**}$ & $+3.1^{*}$ & $-3.9^{**}$ & $-2.8$ & $-2.8$ & $-2.9^{*}$ & $-2.3$ & $-4.1^{**}$ \\
+Completions & Completion 20+ yds & $-9.2^{**}$ & $-5.4^{**}$ & $-2.3^{*}$ & $-3.0^{**}$ & $+0.8$ & $-4.2^{**}$ & $-0.4$ & $-2.8^{**}$ \\
+Completions & Completion 40+ yds & $-6.1^{*}$ & $-0.4$ & $+2.6$ & $+4.1$ & $+2.5$ & $-2.3$ & $+4.3$ & $+3.7$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Model D tests ($p$-values): ``Same'' tests $\pi_k^{DK} = \pi_k^{FD}$ for $k = 0..3$; ``Leads'' tests both leads zero.}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l cc cc cc@{}}
+\toprule
+ & & \multicolumn{2}{c}{All snapshots} & \multicolumn{2}{c}{No blank snapshots} & \multicolumn{2}{c}{State controls} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Market & Event & Same & Leads & Same & Leads & Same & Leads \\
+\midrule
+Passing yards & Touchdown pass & $<0.001$ & 0.009 & $<0.001$ & 0.008 & 0.607 & 0.263 \\
+Passing yards & Completion 20+ yds & $<0.001$ & $<0.001$ & $<0.001$ & $<0.001$ & 0.006 & $<0.001$ \\
+Passing yards & Completion 40+ yds & $<0.001$ & $<0.001$ & 0.002 & $<0.001$ & 0.009 & 0.001 \\
+Completions & Touchdown pass & $<0.001$ & 0.013 & $<0.001$ & 0.009 & 0.043 & 0.884 \\
+Completions & Completion 20+ yds & $<0.001$ & $<0.001$ & $<0.001$ & $<0.001$ & 0.004 & $<0.001$ \\
+Completions & Completion 40+ yds & 0.001 & $<0.001$ & 0.013 & $<0.001$ & 0.033 & 0.002 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{model_d_figure.png}
+\caption{Model D: change in the probability the market is open. Solid lines without controls; dashed lines with state controls.}
+\end{figure}
+
+\textbf{What Model D says.}
+\begin{enumerate}
+\item \textbf{Right after a touchdown pass or a 20-yard completion, DraftKings is about 9 to 12 points less likely to show the market, FanDuel about 2 to 6 points.} After 40-yard completions the drop is smaller for DraftKings and absent for FanDuel. The difference between the books is significant in every regression ($p \leq 0.003$ with all snapshots, $p \leq 0.013$ without blank snapshots).
+\item \textbf{Much of DraftKings' reaction is the possession pattern above.} With state controls, the touchdown effect is similar for both books (about $-3$ to $-4$ points at $k = 0$, difference not significant on yards). After 20-yard completions, DraftKings still closes more than FanDuel one snapshot later ($-5.1$ against $-1.3$ on yards; difference $p = 0.006$).
+\item \textbf{Leads are not zero for long completions.} In every version, both books are more likely to have the market open in the 5 minutes \emph{before} a long completion (DraftKings $+4.7$ to $+10.0$ points). Possession, stoppages, field position and recent dropbacks do not explain it. For touchdowns the lead disappears once state is controlled, so there it reflected possession. The long-completion results should therefore be read as the change relative to the snapshot before, and treated with caution.
+\end{enumerate}
+
+%=====================================================================
+\section{Overall picture from Part 2}
+%=====================================================================
+
+The two books do not differ much in how they move their margins after news. Both keep margins essentially fixed, and the differences in Model A, though significant on yards, are a few hundredths of a point. They differ clearly in how they run live markets:
+
+\begin{itemize}
+\item \textbf{DraftKings} prices tighter (5.3 percent on yards), re-prices almost every snapshot, and handles risk by pulling a quarterback's markets while he is on the field and right after big plays.
+\item \textbf{FanDuel} prices wider (6.5 percent on yards in-play, against 4.9 percent pregame), changes its quote about half as often, lets margin deviations persist, and keeps its markets up more.
+\end{itemize}
+
+In IO terms, the two books manage the risk of stale prices with different tools: DraftKings with frequent repricing and suspensions, FanDuel with a wider margin. This is an interpretation of the patterns, not something the data can test directly.
+
+%=====================================================================
+\section{Limitations}
+%=====================================================================
+
+\subsection{Data}
+\begin{enumerate}
+\item \textbf{Five-minute resolution.} Quotes are seen only at snapshots, and events are placed in 5-minute windows. Lags count snapshots; 6 of the gaps between snapshots are longer than 5 minutes (the longest is 30).
+\item \textbf{Incomplete coverage of late games.} Snapshots cover 95 percent of the average game, but less than 90 percent in 27 games and less than half in 7 (week 18 late games and one wild-card game). One game has no in-play snapshots.
+\item \textbf{Logged play times.} 91 plays had no time and 42 were repaired. A small timing error could move an event into a neighbouring window.
+\item \textbf{Errors in the odds file.} Rows under the wrong game were dropped where detected; a mismatch involving a player who did play in the assigned game would not be detected.
+\item \textbf{Stale and blank quotes.} 61 percent of FanDuel's in-play quotes were last updated more than 5 minutes earlier, and FanDuel shows nothing at all in 13 percent of snapshots, which may be suspensions or feed gaps.
+\item \textbf{Text-based events.} Events are read from play descriptions. Replay reversals are handled; other unusual wording could be missed. Quarterback statistics were checked against one box score only.
+\item \textbf{Name matching} uses first initial and surname. No collisions were found.
+\end{enumerate}
+
+\subsection{Measurement}
+\begin{enumerate}[resume]
+\item \textbf{Main line is inferred} as the line closest to 50/50.
+\item \textbf{Overround is one dimension of price.} In-play, books move the line far more than the margin.
+\item \textbf{Posted prices only.} Stake limits, promotions, boosts and same-game parlays are not observed, and there is no betting volume.
+\end{enumerate}
+
+\subsection{Econometric}
+\begin{enumerate}[resume]
+\item \textbf{Selection on open markets} in Models A to C. Model D shows that closures depend on events and on possession, so the open quotes after an event are not a random sample, especially for DraftKings.
+\item \textbf{Pre-trends in Model D} for long completions remain unexplained.
+\item \textbf{Game-state variables are affected by events,} so they are kept out of the main event regressions; Model D's state-controlled version measures closures beyond those state changes, not the total effect.
+\item \textbf{Dynamic panel bias:} $\hat\rho$ is understated by roughly 0.06 to 0.10.
+\item \textbf{Linear probability model:} fitted probabilities can fall outside 0 and 1; coefficients are still average changes in probability.
+\item \textbf{Clustering by game only.} Common shocks across games on the same day are not captured.
+\item \textbf{Many tests.} Part 2 reports several hundred coefficients. Emphasis should be on joint tests and on patterns that repeat across models and specifications.
+\item \textbf{Simulated intervals} for Model B's multipliers vary in the fourth decimal between software versions.
+\end{enumerate}
+
+\subsection{Scope and interpretation}
+\begin{enumerate}[resume]
+\item Five books, one season, one position; Part 2 covers two books and two markets.
+\item The models describe how prices behave. Calling a pattern a strategy is an interpretation.
+\end{enumerate}
+
+%=====================================================================
+\section{Replication}
+%=====================================================================
+
+\begin{center}
+\begin{tabular}{@{}l L{10.6cm}@{}}
+\toprule
+Script & What it produces \\
+\midrule
+\code{prop\_overround\_fe.py} & Part 1: pregame panel, Model 1, calibration, weather interactions \\
+\code{part2\_models.py} & Part 2: \code{inplay\_panel.csv}; \code{stickiness.csv}; results for Models A to D (\code{model\_a\_results.csv} to \code{model\_d\_results.csv}, \code{model\_d\_state.csv}); four figures \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\code{part2\_models.py} replaces \code{part2\_model\_a.py}. Both scripts run from the repository folder with no arguments. Requirements: \code{pandas}, \code{numpy}, \code{statsmodels}, \code{openpyxl}; \code{matplotlib} for figures. Both were run from scratch under Python 3.9 (pandas 2.3) and Python 3.13 (pandas 3.0) with identical results.
+
+\end{document}

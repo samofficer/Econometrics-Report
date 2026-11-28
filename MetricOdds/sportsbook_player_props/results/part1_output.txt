@@ -1,0 +1,77 @@
+Odds rows dropped (player not in that game's play-by-play): 15
+
+Share of rows quoted before kickoff, by book
+Bookmaker
+BetMGM        0.982
+BetRivers     0.793
+Caesars       0.971
+DraftKings    0.114
+FanDuel       0.272
+Name: pregame, dtype: float64 
+
+Mean closing overround, main line
+Bookmaker           BetMGM  BetRivers  Caesars  DraftKings  FanDuel
+mk                                                                 
+attempts            0.0704     0.0669   0.0777      0.0667   0.0678
+completions         0.0709     0.0658   0.0777      0.0662   0.0682
+interceptions       0.0704     0.0671   0.0776      0.0632   0.0690
+longest_completion  0.0697     0.0676   0.0779      0.0692   0.0655
+tds                 0.0705     0.0695   0.0776      0.0614   0.0603
+yds                 0.0703     0.0683   0.0779      0.0689   0.0492 
+
+Observations: 13144, products: 3329, games (clusters): 283
+Coefficients in percentage points of overround
+                                coef     se       t
+BetMGM                        -0.735  0.021 -35.142
+BetRivers                     -0.952  0.039 -24.391
+DraftKings                    -0.901  0.013 -71.838
+FanDuel                       -2.880  0.031 -94.067
+BetMGM|attempts                0.003  0.037   0.085
+BetMGM|completions             0.073  0.054   1.363
+BetMGM|interceptions          -0.007  0.038  -0.186
+BetMGM|longest_completion     -0.136  0.038  -3.604
+BetMGM|tds                     0.028  0.032   0.879
+BetRivers|attempts            -0.126  0.040  -3.142
+BetRivers|completions         -0.237  0.040  -5.866
+BetRivers|interceptions       -0.095  0.098  -0.973
+BetRivers|longest_completion  -0.077  0.041  -1.891
+BetRivers|tds                  0.137  0.018   7.770
+DraftKings|attempts           -0.196  0.020  -9.893
+DraftKings|completions        -0.241  0.023 -10.415
+DraftKings|interceptions      -0.551  0.023 -23.886
+DraftKings|longest_completion  0.025  0.013   1.893
+DraftKings|tds                -0.717  0.025 -29.218
+FanDuel|attempts               1.891  0.033  56.659
+FanDuel|completions            1.934  0.035  55.596
+FanDuel|interceptions          2.007  0.032  61.772
+FanDuel|longest_completion     1.636  0.034  48.737
+FanDuel|tds                    1.144  0.025  45.457 
+
+All book x market terms = 0:  F = 374.2, p = 5.46e-190
+  BetMGM      F =     5.2, p = 1.31e-04
+  BetRivers   F =    34.3, p = 2.61e-27
+  DraftKings  F =   359.3, p = 4.91e-120
+  FanDuel     F =  1041.8, p = 1.86e-179
+Within R2 with interactions: 0.825; book effects only: 0.586
+
+Share of panel matched to a stat line: 1.0000
+                      n  implied  actual      z
+mk                                             
+attempts            593    0.504   0.515  0.544
+completions         593    0.500   0.528  1.341
+interceptions       606    0.505   0.505  0.014
+longest_completion  603    0.499   0.494 -0.253
+tds                 628    0.477   0.452 -1.270
+yds                 612    0.498   0.525  1.322 
+
+Game conditions: change in each book's margin relative to Caesars, pp (t)
+  windy    games:  15 | {'BetMGM': '+0.129 (t=3.5)', 'BetRivers': '-0.142 (t=-5.3)', 'DraftKings': '+0.014 (t=0.4)', 'FanDuel': '-0.003 (t=-0.2)'}
+  cold     games:  11 | {'BetMGM': '+0.063 (t=0.7)', 'BetRivers': '-0.169 (t=-6.0)', 'DraftKings': '-0.069 (t=-2.0)', 'FanDuel': '-0.003 (t=-0.2)'}
+  precip   games:  27 | {'BetMGM': '+0.021 (t=0.5)', 'BetRivers': '+0.109 (t=1.5)', 'DraftKings': '+0.009 (t=0.6)', 'FanDuel': '+0.002 (t=0.1)'}
+  prime    games:  67 | {'BetMGM': '-0.045 (t=-1.7)', 'BetRivers': '-0.084 (t=-2.5)', 'DraftKings': '+0.012 (t=0.7)', 'FanDuel': '+0.025 (t=1.2)'}
+  playoff  games:  13 | {'BetMGM': '+0.253 (t=2.4)', 'BetRivers': '-0.150 (t=-4.4)', 'DraftKings': '+0.090 (t=0.8)', 'FanDuel': '-0.230 (t=-1.6)'}
+  dome     games:  97 | {'BetMGM': '-0.044 (t=-1.7)', 'BetRivers': '+0.024 (t=0.6)', 'DraftKings': '-0.005 (t=-0.2)', 'FanDuel': '+0.012 (t=0.6)'}
+
+Super Bowl: mean main-line overround by book (%), 12 products: {'BetMGM': 6.47, 'BetRivers': 5.43, 'Caesars': 6.49, 'DraftKings': 6.64, 'FanDuel': 4.88}
+Rest of season: {'BetMGM': 7.04, 'BetRivers': 6.77, 'Caesars': 7.78, 'DraftKings': 6.6, 'FanDuel': 6.31}
+Wrote 3 tables to results_tables/

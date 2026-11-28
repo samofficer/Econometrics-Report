@@ -149,6 +149,26 @@ these observations to be related when calculating uncertainty. It
 does not remove repeated quotes or change their weight in OLS. The
 estimates describe price differences, not causal effects.
 
+\subsection{Product Fixed Effects Comparison}
+
+The second regression compares sportsbooks quoting the same game,
+player, and passing market. For each book we take the quote with the
+latest market update before the game's first odds snapshot, which we
+use as the pregame cutoff. In some games that snapshot was collected
+shortly after the first recorded play, so we also drop quotes whose
+market update follows the first play; this removes 113 observations
+from the fixed-effects sample. When a book has
+several thresholds, we select the line whose margin-free implied Over
+probability is closest to one-half. We omit William Hill (US) and keep
+products quoted by at least two books.
+
+A product here means a game, player, and market. It does not include the
+threshold, so two books can have different lines for the same product.
+Product fixed effects give each product its own baseline overround. The
+remaining coefficients compare each book with Caesars within a market;
+standard errors are clustered by game. This sample is smaller than the
+pooled sample because it keeps one pregame quote per book and product.
+
 \clearpage
 \section{Regression Results}
 FanDuel passing completions is the reference group. The Caesars
@@ -158,6 +178,29 @@ yards, add the Caesars--yards interaction: $0.828+0.608=1.436$
 percentage points above FanDuel's passing-yards mean.
 
 \input{latex_tables/regression_overround.tex}
+
+\clearpage
+\subsection{Product Fixed Effects Comparison}
+
+Table~\ref{tab:overround_fe} compares each sportsbook with Caesars
+for the same game, player, and passing market. A negative difference
+means that book quoted a lower overround than Caesars. For passing
+yards, FanDuel's estimated overround is 2.881 percentage points lower.
+The books may still quote different thresholds for a product.
+
+\input{latex_tables/regression_fe.tex}
+
+\subsection{Adjusted Pricing Levels}
+
+Table~\ref{tab:overround_fe_levels} puts the fixed-effects gaps next
+to overround levels. The observed mean is the average in each book's
+sample. The adjusted level uses the same game--player--market mix for
+every book, so the five books can be compared on a common set of
+products. The market mean gives each book equal weight. For passing
+yards, FanDuel's adjusted overround is 4.886\%, which is 1.757
+percentage points below that market mean.
+
+\input{latex_tables/regression_fe_levels.tex}
 
 \begin{thebibliography}{9}
 

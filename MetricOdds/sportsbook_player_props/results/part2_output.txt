@@ -1,0 +1,294 @@
+Play-by-play rows: 50171; wall-clock times missing: 91, repaired: 42
+Plays with a corrected score: 19
+Odds rows dropped (player not in that game's play-by-play): 15 rows, 5 player-games
+Games with in-play snapshots: 284, snapshots: 10014
+Book x product x snapshot rows (open quotes): 50584
+Completions parsed: 12427 | touchdowns: 800 | 20+ yards: 1742 | 40+ yards: 283
+Completions placed in an in-play window: 11774 of 12427
+Quarterback-games in panel: 577; without a completion in the play-by-play: 1
+
+=== Model A | market: yds | event: ev_td | N = 27773 (DK 13667, FD 14106), games = 284
+     coef_pp         se_pp       
+book      DK     FD     DK     FD
+k                                
+-1     0.006  0.030  0.012  0.016
+ 0     0.000  0.014  0.010  0.012
+ 1    -0.013  0.020  0.004  0.011
+ 2    -0.000 -0.003  0.004  0.006
+ 3    -0.001 -0.006  0.003  0.005
+DK = FD for k = 0..3: F = 2.85, p = 0.0242 | leads = 0: F = 2.22, p = 0.1107
+
+=== Model A | market: yds | event: ev_c20 | N = 27773 (DK 13667, FD 14106), games = 284
+     coef_pp         se_pp       
+book      DK     FD     DK     FD
+k                                
+-1     0.011  0.008  0.008  0.010
+ 0     0.002  0.002  0.008  0.010
+ 1    -0.018  0.009  0.004  0.008
+ 2    -0.007  0.026  0.003  0.007
+ 3    -0.001  0.006  0.002  0.004
+DK = FD for k = 0..3: F = 4.58, p = 0.0013 | leads = 0: F = 1.56, p = 0.2113
+
+=== Model A | market: yds | event: ev_c40 | N = 27773 (DK 13667, FD 14106), games = 284
+     coef_pp         se_pp       
+book      DK     FD     DK     FD
+k                                
+-1     0.036 -0.013  0.024  0.021
+ 0    -0.000 -0.025  0.017  0.021
+ 1    -0.029  0.009  0.009  0.019
+ 2    -0.001  0.008  0.011  0.013
+ 3    -0.002  0.003  0.004  0.009
+DK = FD for k = 0..3: F = 1.35, p = 0.2513 | leads = 0: F = 1.15, p = 0.3172
+
+=== Model A | market: completions | event: ev_td | N = 22801 (DK 12201, FD 10600), games = 280
+     coef_pp         se_pp       
+book      DK     FD     DK     FD
+k                                
+-1     0.011 -0.040  0.017  0.018
+ 0    -0.006 -0.026  0.017  0.016
+ 1     0.001 -0.029  0.016  0.016
+ 2    -0.011  0.013  0.016  0.013
+ 3    -0.019  0.014  0.018  0.014
+DK = FD for k = 0..3: F = 1.66, p = 0.1603 | leads = 0: F = 2.71, p = 0.0681
+
+=== Model A | market: completions | event: ev_c20 | N = 22801 (DK 12201, FD 10600), games = 280
+     coef_pp         se_pp       
+book      DK     FD     DK     FD
+k                                
+-1     0.015 -0.017  0.012  0.009
+ 0    -0.004 -0.004  0.014  0.010
+ 1    -0.008  0.013  0.013  0.010
+ 2    -0.019  0.021  0.013  0.010
+ 3    -0.018  0.021  0.013  0.009
+DK = FD for k = 0..3: F = 2.12, p = 0.0782 | leads = 0: F = 2.32, p = 0.0999
+
+=== Model A | market: completions | event: ev_c40 | N = 22801 (DK 12201, FD 10600), games = 280
+     coef_pp         se_pp       
+book      DK     FD     DK     FD
+k                                
+-1     0.023 -0.043  0.022  0.020
+ 0    -0.029 -0.013  0.024  0.020
+ 1     0.006  0.018  0.024  0.019
+ 2    -0.003  0.011  0.037  0.020
+ 3    -0.020  0.001  0.030  0.021
+DK = FD for k = 0..3: F = 0.13, p = 0.9730 | leads = 0: F = 2.57, p = 0.0787
+
+=== Price stickiness: share of consecutive open snapshots with a change
+                        quote_changed  line_changed  odds_changed  margin_changed  update_time_changed  pairs
+mk          Bookmaker                                                                                        
+completions DraftKings          0.732         0.360         0.711           0.648                0.876   9880
+            FanDuel             0.382         0.200         0.376           0.363                0.434   8678
+yds         DraftKings          0.788         0.760         0.419           0.338                0.884  10946
+            FanDuel             0.471         0.456         0.207           0.193                0.515  11980
+
+=== Model B (all snapshots): persistence and multipliers, pp
+     market  event book     N   rho  rho_se  half_life_snapshots     m0     m1     m2     m3  p_rho_DK_eq_FD  p_events_DK_eq_FD
+        yds  ev_td   DK 22921 0.115   0.028                0.320  0.012  0.001  0.000  0.000             0.0              0.065
+        yds  ev_td   FD 22921 0.513   0.021                1.040 -0.015 -0.005 -0.003 -0.001             0.0              0.065
+        yds ev_c20   DK 22921 0.115   0.028                0.320  0.003  0.000  0.000  0.000             0.0              0.077
+        yds ev_c20   FD 22921 0.513   0.021                1.040 -0.008 -0.018 -0.009 -0.005             0.0              0.077
+        yds ev_c40   DK 22921 0.115   0.028                0.320  0.004 -0.002 -0.000 -0.000             0.0              0.550
+        yds ev_c40   FD 22921 0.513   0.021                1.039 -0.011 -0.013 -0.007 -0.004             0.0              0.550
+completions  ev_td   DK 18542 0.177   0.017                0.400 -0.027 -0.006 -0.001 -0.000             0.0              0.402
+completions  ev_td   FD 18542 0.768   0.050                2.629 -0.014 -0.035 -0.027 -0.021             0.0              0.402
+completions ev_c20   DK 18542 0.177   0.017                0.400 -0.010 -0.010 -0.002 -0.000             0.0              0.856
+completions ev_c20   FD 18542 0.769   0.050                2.637 -0.004 -0.002 -0.001 -0.001             0.0              0.856
+completions ev_c40   DK 18542 0.177   0.017                0.400 -0.035  0.012  0.002  0.000             0.0              0.566
+completions ev_c40   FD 18542 0.769   0.050                2.637 -0.003  0.004  0.003  0.002             0.0              0.566
+
+=== Model B (only snapshots where the quote changed): persistence
+     market  event book     N    rho  rho_se  half_life_snapshots  p_rho_DK_eq_FD
+        yds  ev_td   DK 14251  0.021   0.014                0.180           0.220
+        yds  ev_td   FD 14251  0.048   0.017                0.229           0.220
+        yds ev_c20   DK 14251  0.021   0.014                0.180           0.221
+        yds ev_c20   FD 14251  0.048   0.017                0.229           0.221
+        yds ev_c40   DK 14251  0.021   0.014                0.180           0.222
+        yds ev_c40   FD 14251  0.048   0.017                0.229           0.222
+completions  ev_td   DK 10520 -0.025   0.009                  NaN           0.019
+completions  ev_td   FD 10520 -0.112   0.035                  NaN           0.019
+completions ev_c20   DK 10520 -0.025   0.009                  NaN           0.020
+completions ev_c20   FD 10520 -0.111   0.035                  NaN           0.020
+completions ev_c40   DK 10520 -0.025   0.009                  NaN           0.020
+completions ev_c40   FD 10520 -0.111   0.035                  NaN           0.020
+
+Game state: snapshots with a team match 1.0000, with a pregame line 0.9794
+
+=== Model C: FanDuel minus DraftKings overround gap, pp
+     market           spec     term   coef    se      t     N
+        yds       mean gap    const  1.154 0.056 20.579 10085
+        yds  events: ev_td      k-1  0.035 0.030  1.172 10085
+        yds  events: ev_td       k0  0.039 0.022  1.790 10085
+        yds  events: ev_td       k1  0.027 0.017  1.556 10085
+        yds  events: ev_td       k2 -0.008 0.009 -0.906 10085
+        yds  events: ev_td       k3 -0.007 0.009 -0.795 10085
+        yds events: ev_c20      k-1  0.009 0.018  0.514 10085
+        yds events: ev_c20       k0  0.002 0.019  0.129 10085
+        yds events: ev_c20       k1  0.028 0.012  2.284 10085
+        yds events: ev_c20       k2  0.040 0.010  3.843 10085
+        yds events: ev_c20       k3  0.014 0.007  1.912 10085
+        yds events: ev_c40      k-1 -0.049 0.046 -1.078 10085
+        yds events: ev_c40       k0 -0.015 0.034 -0.439 10085
+        yds events: ev_c40       k1  0.045 0.030  1.522 10085
+        yds events: ev_c40       k2  0.010 0.024  0.392 10085
+        yds events: ev_c40       k3  0.005 0.013  0.417 10085
+        yds          state   margin -0.000 0.001 -0.326 10057
+        yds          state progress  0.192 0.081  2.381 10057
+completions       mean gap    const  0.327 0.012 27.515  8060
+completions  events: ev_td      k-1 -0.048 0.030 -1.583  8060
+completions  events: ev_td       k0 -0.006 0.032 -0.192  8060
+completions  events: ev_td       k1 -0.021 0.028 -0.737  8060
+completions  events: ev_td       k2  0.049 0.025  1.959  8060
+completions  events: ev_td       k3  0.040 0.029  1.345  8060
+completions events: ev_c20      k-1 -0.009 0.019 -0.478  8060
+completions events: ev_c20       k0 -0.001 0.022 -0.059  8060
+completions events: ev_c20       k1  0.028 0.021  1.342  8060
+completions events: ev_c20       k2  0.049 0.019  2.581  8060
+completions events: ev_c20       k3  0.038 0.022  1.743  8060
+completions events: ev_c40      k-1 -0.069 0.039 -1.757  8060
+completions events: ev_c40       k0  0.021 0.041  0.504  8060
+completions events: ev_c40       k1  0.013 0.040  0.325  8060
+completions events: ev_c40       k2  0.072 0.059  1.238  8060
+completions events: ev_c40       k3  0.019 0.051  0.372  8060
+completions          state   margin  0.007 0.001  5.062  8022
+completions          state progress  0.071 0.084  0.842  8022
+Mean gap by 15-minute block (pp):
+term         block0  block1  block2  block3  block4  block5  block6  block7  block8  block9  block10  block11  block12
+market                                                                                                                
+completions    0.16    0.21    0.27    0.29    0.32    0.36    0.36    0.39    0.44    0.49     0.53     0.57     0.62
+yds           -0.07    1.29    1.33    1.30    1.31    1.33    1.29    1.31    1.36    1.31     1.30     1.10     1.19
+Check, fixed-effects form vs gap form, largest coefficient difference: 1.71e-14
+
+Model D risk set: 75781 rows, open share by book {'DraftKings': 0.658, 'FanDuel': 0.62}, book shows nothing: {'DraftKings': 0.01, 'FanDuel': 0.129}
+
+=== Model D: market availability and game state (yards), pp
+             coef_pp  se_pp
+DK_own_ball    -8.64   0.96
+DK_brk          3.62   0.71
+DK_plays1      -5.78   1.10
+DK_plays2      -9.37   1.28
+DK_plays3     -11.18   1.54
+DK_plays4     -15.53   2.04
+DK_plays5      -9.46   2.75
+FD_own_ball    -2.70   0.81
+FD_brk         -0.16   0.95
+FD_plays1       0.95   1.08
+FD_plays2      -0.48   1.16
+FD_plays3      -3.62   1.36
+FD_plays4      -4.87   1.85
+FD_plays5      -6.09   2.32
+
+=== Model D (all): change in probability the market is open, pp
+--- yds | ev_td | N = 38516 | DK = FD (k 0..3): p = 0.0000 | leads: p = 0.0093
+     coef_pp       se_pp      
+book      DK    FD    DK    FD
+k                             
+-1     -4.14 -3.94  1.79  1.88
+ 0    -11.35 -5.82  2.12  1.83
+ 1      6.53 -1.29  1.70  1.85
+ 2      5.55  1.08  1.73  1.68
+ 3     -1.90 -1.62  1.74  1.76
+--- yds | ev_c20 | N = 38516 | DK = FD (k 0..3): p = 0.0000 | leads: p = 0.0000
+     coef_pp       se_pp      
+book      DK    FD    DK    FD
+k                             
+-1      7.09  3.46  1.22  1.27
+ 0    -11.37 -3.03  1.44  1.20
+ 1     -6.46 -1.58  1.49  1.34
+ 2      5.20  0.24  1.23  1.20
+ 3      1.68  2.37  1.21  1.20
+--- yds | ev_c40 | N = 38516 | DK = FD (k 0..3): p = 0.0001 | leads: p = 0.0001
+     coef_pp       se_pp      
+book      DK    FD    DK    FD
+k                             
+-1     10.00  4.08  2.47  2.68
+ 0     -8.28  1.68  3.06  2.70
+ 1     -2.21 -0.80  2.86  2.91
+ 2      9.18 -1.72  2.58  2.66
+ 3     -3.62  0.96  2.93  2.66
+--- completions | ev_td | N = 37265 | DK = FD (k 0..3): p = 0.0000 | leads: p = 0.0132
+     coef_pp       se_pp      
+book      DK    FD    DK    FD
+k                             
+-1     -5.33 -1.74  1.81  1.77
+ 0    -10.62 -3.87  2.00  1.72
+ 1      3.12 -2.82  1.65  1.76
+ 2      3.29 -2.51  1.64  1.76
+ 3     -3.61 -1.35  1.74  1.86
+--- completions | ev_c20 | N = 37265 | DK = FD (k 0..3): p = 0.0000 | leads: p = 0.0000
+     coef_pp       se_pp      
+book      DK    FD    DK    FD
+k                             
+-1      5.22  3.30  1.21  1.25
+ 0     -9.20 -2.33  1.34  1.28
+ 1     -5.38 -2.98  1.40  1.37
+ 2      3.88 -2.38  1.10  1.33
+ 3      0.81  0.96  1.18  1.25
+--- completions | ev_c40 | N = 37265 | DK = FD (k 0..3): p = 0.0015 | leads: p = 0.0005
+     coef_pp       se_pp      
+book      DK    FD    DK    FD
+k                             
+-1      8.20  7.54  2.46  2.49
+ 0     -6.06  2.58  3.19  2.76
+ 1     -0.38  4.06  2.83  2.96
+ 2      9.28  0.96  2.62  2.79
+ 3      0.49  2.98  2.93  3.00
+
+=== Model D (state_controls): change in probability the market is open, pp
+--- yds | ev_td | N = 38516 | DK = FD (k 0..3): p = 0.6067 | leads: p = 0.2628
+     coef_pp       se_pp      
+book      DK    FD    DK    FD
+k                             
+-1      2.01 -2.21  1.76  1.88
+ 0     -3.11 -4.11  2.16  1.85
+ 1      0.21 -2.70  1.68  1.87
+ 2      3.75  0.73  1.74  1.67
+ 3     -0.98 -1.46  1.72  1.76
+--- yds | ev_c20 | N = 38516 | DK = FD (k 0..3): p = 0.0060 | leads: p = 0.0000
+     coef_pp       se_pp      
+book      DK    FD    DK    FD
+k                             
+-1      6.56  3.27  1.20  1.27
+ 0     -1.31 -0.00  1.47  1.28
+ 1     -5.13 -1.34  1.47  1.35
+ 2      2.71 -0.40  1.25  1.18
+ 3      1.33  2.27  1.21  1.20
+--- yds | ev_c40 | N = 38516 | DK = FD (k 0..3): p = 0.0094 | leads: p = 0.0012
+     coef_pp       se_pp      
+book      DK    FD    DK    FD
+k                             
+-1      8.51  3.55  2.44  2.69
+ 0      0.82  3.82  2.93  2.68
+ 1     -4.16 -1.46  2.84  2.89
+ 2      6.51 -2.44  2.61  2.65
+ 3     -3.14  1.08  2.84  2.66
+--- completions | ev_td | N = 37265 | DK = FD (k 0..3): p = 0.0435 | leads: p = 0.8835
+     coef_pp       se_pp      
+book      DK    FD    DK    FD
+k                             
+-1      0.52 -0.61  1.80  1.79
+ 0     -2.76 -2.34  2.05  1.76
+ 1     -2.92 -4.13  1.60  1.78
+ 2      1.56 -2.86  1.62  1.76
+ 3     -2.70 -1.13  1.73  1.86
+--- completions | ev_c20 | N = 37265 | DK = FD (k 0..3): p = 0.0043 | leads: p = 0.0002
+     coef_pp       se_pp      
+book      DK    FD    DK    FD
+k                             
+-1      4.69  3.17  1.20  1.25
+ 0      0.79 -0.43  1.40  1.30
+ 1     -4.16 -2.78  1.37  1.37
+ 2      1.44 -2.93  1.09  1.33
+ 3      0.44  0.85  1.16  1.25
+--- completions | ev_c40 | N = 37265 | DK = FD (k 0..3): p = 0.0332 | leads: p = 0.0023
+     coef_pp       se_pp      
+book      DK    FD    DK    FD
+k                             
+-1      6.70  7.15  2.46  2.48
+ 0      2.49  4.33  3.10  2.79
+ 1     -2.34  3.66  2.76  2.96
+ 2      6.82  0.36  2.52  2.79
+ 3      0.95  3.06  2.88  2.99
+Saved model_a_figure.png
+Saved model_b_figure.png
+Saved model_c_figure.png
+Saved model_d_figure.png

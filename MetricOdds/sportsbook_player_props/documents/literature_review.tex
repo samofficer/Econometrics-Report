@@ -1,0 +1,222 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{parskip}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{Literature Review, First Pass:\\Sportsbook Pricing of Player Props}
+\author{}
+\date{Internal working document, November 2026}
+
+\begin{document}
+\maketitle
+
+\section*{How to read this}
+
+This is a first pass built from abstracts, working-paper front matter, and publisher pages. No paper was read in full. Before anything here is cited in the report, someone should open the paper and confirm that it says what this note claims. Bibliographic details marked with a dagger ($\dagger$) in the reference list were filled in from memory and need checking. Section~\ref{sec:implications} is the part that matters most for the project: it turns the literature into specific changes to the question and the method.
+
+\section{What the literature says about the gap}
+
+The claim that nobody has studied this needs to be narrowed. Three things are true at once.
+
+First, differences in margins across bookmakers are documented, but almost entirely for European soccer match-result betting. Sestovic (2017) reports large variation in overrounds across bookmakers and argues that each book holds its margin near a book-specific target. A study of European football over time also finds persistent differences in overround across bookmakers and a general decline in margins. Elaad, Reade and Singleton (2020) note in passing that overround is lower in higher divisions, which they suggest reflects more competition. None of these compares the same book across different product types.
+
+Second, there is now a public measurement of player-prop margins, but it is a dataset and not a study. Glush (2026) publishes an aggregate margin panel built from 52 bookmakers and reports an average prop margin of 7.93 percent against 4.77 percent for main head-to-head markets, describing it as the first public measurement of prop margins. The panel is aggregated by day, league, region and market type, and it contains no bookmaker identities and no prices. It cannot say how one book's pricing differs from another's.
+
+Third, we found no academic paper that compares named US sportsbooks on identical player-prop bets, or that tests whether a book applies the same margin across its menu of prop markets. Industry writing asserts that props carry higher margins than spreads and that margins vary by prop type, but these are blog posts and vendor reports without a research design.
+
+So the defensible contribution is: within-bet comparison of named US sportsbooks across several prop markets, at the close, showing that some books price their menu uniformly and others discount specific markets. The contribution is not ``the first evidence on prop margins.'' Our average closing overround of 6.8 percent on NFL passing props is in the same range as the Glush figure, which is a useful external check.
+
+\section{Betting markets}
+
+\subsection{Efficiency and the role of the bookmaker}
+
+The older literature treats betting markets as a test bed for market efficiency. Sauer (1998) is the standard survey, and Thaler and Ziemba (1988) is the earlier one for pari-mutuel markets. Woodland and Woodland (1994), Golec and Tamarkin (1991) and Kuypers (2000) are representative tests for baseball, football and fixed-odds soccer. Moskowitz (2021) uses betting contracts to test asset-pricing theories and finds momentum patterns that are too small to survive transaction costs, where the transaction cost is the bookmaker's margin. This literature is mostly about whether prices are unbiased. Our calibration check belongs here: closing prop lines in our data are well calibrated, which is the efficiency result, and it is what lets us read overround as margin.
+
+Levitt (2004) changes the question from whether prices are right to how the bookmaker chooses them. Using data from an NFL betting contest, he argues that bookmakers do not set prices to balance the money on each side. They take positions and set prices that deviate from the market-clearing level to exploit predictable bettor preferences. For us this motivates a test we have only run informally: whether a book loads its margin onto the side that recreational bettors prefer.
+
+That preferred side is plausibly the over. Paul and Weinbach (2002, 2005) find that bettors prefer the over in NFL totals and that the highest totals were overpriced as a result. If the same preference holds for player props, a book could raise its effective margin without changing its overround by shading the over. Our same-line comparison found no difference across books in the over's share of the price, and overs hit about as often as implied, so there is no evidence of this at the close. That is worth reporting as a result.
+
+\subsection{What determines the margin}
+
+Three explanations for the size of the margin appear in the literature, and they make different predictions for our setting.
+
+\textbf{Adverse selection.} Shin (1991, 1993) models the bookmaker's margin as protection against bettors with inside information: the spread between buying and selling prices is what the bookmaker charges everyone else to cover losses to insiders. This is the betting-market version of the bid--ask spread in Glosten and Milgrom (1985). The prediction is that margins are higher where informed betting is a bigger threat. Whelan (2025) argues that the insider share backed out of odds with Shin's formula mostly picks up ordinary margins and differences in competitiveness, and Coleman (2007) finds the same measure is non-zero in a tote market where it should be zero. So Shin's model is useful as a hypothesis about why margins differ across products, and not as a measurement tool.
+
+\textbf{Market power and demand elasticity.} Hegarty and Whelan (2026, earlier circulated as a 2023 working paper) model bookmakers as profit-maximising firms that price according to the elasticity of demand. In their model a monopolist sets odds with favourite-longshot bias because demand for longshots is less price sensitive, while a competitive market does not. They support this with over 80{,}000 European soccer matches: the retail match-result market shows the bias, and the Asian handicap market, which they describe as highly competitive with price-sensitive customers, does not. Montone (2021) derives the optimal price for a risk-averse bookmaker as a function of demand elasticity and the number of outcomes, and reports supporting evidence from a large sample of online bookmakers. This is the closest theoretical frame for our paper. The prediction is that a book charges less on the market where its customers are most price sensitive.
+
+\textbf{Bettor misperception.} Snowberg and Wolfers (2010) attribute the favourite-longshot bias to misperceived probabilities and not to risk-loving preferences. This matters for alternate lines, where one side is a longshot, more than for main lines.
+
+\subsection{Measuring the margin}
+
+Two methodological papers bear directly on our outcome variable. Štrumbelj (2014, 2016) shows that the usual way of removing the margin, dividing each inverse price by their sum, produces biased probabilities, and that Shin's method does better. A paper in \emph{Applied Economics} (2025), circulated earlier as a working paper titled ``Calculating the Bookmaker's Margin,'' shows that the overround equals the bettor's expected loss only if the bookmaker's margin is the same on every outcome. If margins are higher on less likely outcomes, average losses exceed what the overround implies.
+
+Both points are mild for main lines, where the two outcomes are close to even, and serious for alternate lines and for markets like touchdowns and interceptions where the main line can sit away from even money. This supports restricting the main analysis to main lines, and it means any extension to alternate lines needs a different margin measure.
+
+\subsection{In-play pricing and bettor treatment}
+
+Croxson and Reade (2014) test how quickly exchange prices absorb a goal in soccer and find that they do so rapidly. This is the reference point if the in-play extension is pursued. Kaunitz, Zhong and Kreiner (2017) show that a simple strategy based on consensus odds was profitable until the bookmakers restricted their accounts. The relevance is that posted prices are not the only pricing instrument. A book can post a thin margin and control its exposure through stake limits, which we cannot observe.
+
+\subsection{The US market since 2018}
+
+Work on the legalised US market has focused on household finance and not on pricing. Hollenbeck, Larsen and Proserpio (2024) and Baker and co-authors (2024) both use the staggered legalisation across states and find deteriorating consumer financial health, concentrated among financially constrained households. These papers are useful for motivation, since margins are the price consumers pay, but they say nothing about how books set them.
+
+\section{Industrial organization}
+
+\subsection{Uniform pricing}
+
+DellaVigna and Gentzkow (2019) show that US retail chains charge nearly the same prices across stores despite large differences in local demand, and estimate that this costs them profit relative to flexible pricing. They point to managerial inertia and brand-image concerns as the explanations industry participants give. Caesars and BetMGM look like this across products: one margin on every passing market, with almost no variation. The analogy is across products within a firm instead of across stores, which should be stated plainly. The paper gives us vocabulary and a benchmark: uniform pricing is a documented, costly, and common firm behaviour, so a flat margin is a finding and not the absence of one.
+
+\subsection{Loss leaders and multiproduct pricing}
+
+Lal and Matutes (1994) model retailers that advertise low prices on some goods to draw customers who then buy other goods at higher margins. Chevalier, Kashyap and Rossi (2003) find that supermarket margins on a product fall during that product's own demand peak and conclude that loss-leader models fit best. Nevo and Hatzitaskos (2005) dispute the loss-leader reading of similar evidence. Rhodes (2015) shows that when a multiproduct firm advertises a low price on one product, consumers rationally expect lower prices on its others, so one low price builds a store-wide low-price image.
+
+FanDuel's pricing fits this pattern on its face: about $-110/-110$ on passing yards and about $-115/-115$ on the other five markets. The literature tells us what additional evidence would make the loss-leader reading credible. The discounted product should be the high-traffic one, and the discount should be visible to customers. We can argue that passing yards is the flagship quarterback prop, but we have no handle data to show it. That is the main evidence gap for this interpretation.
+
+\subsection{Price dispersion for identical goods}
+
+Varian (1980) shows that price dispersion can persist in equilibrium when some consumers compare prices and others do not. Baye, Morgan and Scholten (2004) document large and persistent dispersion for identical consumer electronics on a price-comparison site, and find that the gap between the two lowest prices shrinks from about 22 percent with two sellers to about 3.5 percent with 17. A prop bet is close to a perfectly homogeneous good, since the payoff depends only on a public statistic. Persistent differences in overround across books on the same bet are a clean case of this kind of dispersion. Whelan cites survey evidence that fewer than a third of US bettors shop for the best odds, which is the non-shopping segment these models need.
+
+\subsection{Obfuscation and add-on pricing}
+
+Ellison and Ellison (2009) show that where price search is easy, demand becomes very elastic, and that retailers respond by obfuscating: making some prices hard to compare so that margins survive on other products. Gabaix and Laibson (2006) model firms that compete on a visible base price and earn margin on shrouded add-ons. The overround is not displayed to bettors. They see two prices and must compute it. Main lines on the most popular markets are the easiest to compare across apps, while alternate lines and same-game parlays are hard to compare. This predicts thin margins on visible main lines and wider margins elsewhere, which matches the BetRivers alternate-line pattern we saw before restricting to main lines and is worth testing properly.
+
+\section{Implications for the question and the method}
+\label{sec:implications}
+
+\subsection{A sharper question}
+
+The current question, how sportsbooks differ in pricing strategies across prop markets, is descriptive. The literature supports a version with a testable null:
+
+\begin{quote}
+Do sportsbooks apply a uniform margin across their menu of player-prop markets, or do they discount particular markets? Evidence from within-bet comparisons of five US sportsbooks.
+\end{quote}
+
+This is the hypothesis our interaction terms already test. What the literature adds is a set of competing explanations for a rejection, each with a prediction we can check.
+
+\begin{center}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{5.5cm}>{\raggedright\arraybackslash}p{6.0cm}@{}}
+\toprule
+Explanation & Prediction & What we can do with current data \\
+\midrule
+Uniform pricing (DellaVigna and Gentzkow) & Interactions near zero for a given book & Already done. Holds for Caesars, BetMGM, BetRivers \\ \addlinespace[5pt]
+Loss leader (Lal and Matutes; Rhodes) & Lower margin on the highest-traffic market & Shown for FanDuel on yards. Needs a traffic proxy \\ \addlinespace[5pt]
+Demand peak (Chevalier et al.) & Margins fall in high-interest games & Book $\times$ prime time and playoff terms. Already run, mostly null \\ \addlinespace[5pt]
+Competition (Baye et al.; Hegarty and Whelan) & Lower margin and less dispersion when more books quote the product & New: regress overround and within-product dispersion on number of quoting books \\ \addlinespace[5pt]
+Adverse selection (Shin; Glosten and Milgrom) & Higher margin where outcomes are harder to price or more exposed to private information & New: compare markets by outcome variance or line disagreement across books \\ \addlinespace[5pt]
+Exploiting bettor preference (Levitt; Paul and Weinbach) & Margin loaded on the over; overs lose more & Side-loading and calibration checks. Run informally, null at close \\ \addlinespace[5pt]
+Obfuscation (Ellison and Ellison) & Wider margins on alternate lines than main lines & New: BetRivers pre-kickoff alternate lines, with a suitable margin measure \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Changes to the method}
+
+\begin{enumerate}
+\item \textbf{Keep the main-line restriction and justify it from the literature.} The overround is a valid margin measure when the two outcomes are close to even and becomes unreliable otherwise. This is a stronger reason than convenience.
+\item \textbf{Add a robustness check on the margin measure.} Report results for the subsample where the de-vigged over probability is within a narrow band of 0.5, since touchdowns and interceptions sometimes have main lines away from even money.
+\item \textbf{Add the competition regression.} The number of books quoting a product varies from two to five. Because it is constant within a product, it cannot enter the fixed-effects model directly. It can enter a model with game and market fixed effects, or be interacted with book.
+\item \textbf{Formalise the side-loading test.} Regress the over's share of the margin on book and market, using the leave-one-out consensus probability at a common line. This is the Levitt test adapted to props.
+\item \textbf{Find a proxy for market traffic.} The loss-leader reading depends on passing yards being the flagship. Options: state regulator or industry reports on prop handle by type, the number of alternate lines a book offers per market, or how often a market is updated.
+\item \textbf{State what posted prices miss.} Stake limits, promotions and odds boosts are pricing instruments we do not observe. The paper measures posted margins only.
+\end{enumerate}
+
+\subsection{What to say about scope}
+
+The literature on market structure makes one caution important. Five books in one season cannot identify why a given book prices the way it does. We can show that pricing patterns differ and that the differences match the predictions of specific models. We cannot rule out that they reflect something book-specific and unobserved, such as a different odds supplier or risk-management policy. The paper should present the IO models as interpretations that the evidence is consistent with.
+
+\section{Gaps in this review}
+
+\begin{itemize}
+\item No systematic search of the \emph{Journal of Sports Economics}, \emph{Journal of Gambling Studies}, \emph{Journal of Prediction Markets}, or \emph{International Journal of Forecasting} was done. Prop-specific work, if it exists, is most likely there or in SSRN working papers from 2023 onward.
+\item Nothing was found on same-game parlay pricing in the academic literature. It is the obvious neighbour of this topic.
+\item The multiproduct-pricing theory literature is larger than the four papers cited. Add-on pricing and price discrimination across consumer types (recreational versus sharp bettors) deserve a closer look.
+\item Forward citation searches on Levitt (2004), Hegarty and Whelan, and Montone (2021) are the fastest way to find anything recent that we missed.
+\end{itemize}
+
+\begin{thebibliography}{99}\small
+
+\bibitem{baker} Baker, S.~R., and co-authors (2024). Working paper on online sports betting and household financial outcomes, Northwestern University.$^\dagger$ (Title and full author list to be confirmed.)
+
+\bibitem{bms} Baye, M.~R., Morgan, J., and Scholten, P. (2004). Price dispersion in the small and in the large: Evidence from an internet price comparison site. \emph{Journal of Industrial Economics}, 52(4), 463--496.
+
+\bibitem{ckr} Chevalier, J.~A., Kashyap, A.~K., and Rossi, P.~E. (2003). Why don't prices rise during periods of peak demand? Evidence from scanner data. \emph{American Economic Review}, 93(1), 15--37.
+
+\bibitem{coleman} Coleman, L. (2007). Measurement of insider trading in wagering markets. \emph{Applied Financial Economics}, 17(5), 351--356.
+
+\bibitem{cr} Croxson, K., and Reade, J.~J. (2014). Information and efficiency: Goal arrival in soccer betting. \emph{Economic Journal}, 124(575), 62--91.
+
+\bibitem{dg} DellaVigna, S., and Gentzkow, M. (2019). Uniform pricing in U.S. retail chains. \emph{Quarterly Journal of Economics}, 134(4), 2011--2084.
+
+\bibitem{ers} Elaad, G., Reade, J.~J., and Singleton, C. (2020). Information, prices and efficiency in an online betting market. \emph{Finance Research Letters}, 35, 101291.
+
+\bibitem{ee} Ellison, G., and Ellison, S.~F. (2009). Search, obfuscation, and price elasticities on the internet. \emph{Econometrica}, 77(2), 427--452.
+
+\bibitem{gl} Gabaix, X., and Laibson, D. (2006). Shrouded attributes, consumer myopia, and information suppression in competitive markets. \emph{Quarterly Journal of Economics}, 121(2), 505--540.$^\dagger$
+
+\bibitem{gm} Glosten, L.~R., and Milgrom, P.~R. (1985). Bid, ask and transaction prices in a specialist market with heterogeneously informed traders. \emph{Journal of Financial Economics}, 14, 71--100.
+
+\bibitem{glush} Glush, E. (2026). Bookmaker Margin Panel: Daily measured betting margins across 22 leagues and player-prop markets. Mendeley Data, version 1. doi:10.17632/yt3xsvk7zn.1.
+
+\bibitem{gt} Golec, J., and Tamarkin, M. (1991). The degree of inefficiency in the football betting market: Statistical tests. \emph{Journal of Financial Economics}, 30(2), 311--323.
+
+\bibitem{hw} Hegarty, T., and Whelan, K. (2026). Market structure and prices in online betting markets. \emph{Oxford Economic Papers}. Earlier version: Disagreement and market structure in betting markets: Theory and evidence from European soccer, CEPR Discussion Paper 18144 and MPRA Paper 117243 (2023).
+
+\bibitem{hwloss} Hegarty, T., and Whelan, K. (2025). Estimating expected loss rates in betting markets: Theory and evidence. \emph{Applied Economics}. doi:10.1080/00036846.2025.2507979. Earlier version: Calculating the bookmaker's margin: Why bets lose more on average than you are warned, MPRA Paper 116924.$^\dagger$ (Authorship to be confirmed.)
+
+\bibitem{hlp} Hollenbeck, B., Larsen, P., and Proserpio, D. (2024). The financial consequences of legalized sports gambling. SSRN Working Paper 4903302.
+
+\bibitem{kzk} Kaunitz, L., Zhong, S., and Kreiner, J. (2017). Beating the bookies with their own numbers, and how the online sports betting market is rigged. arXiv:1710.02824.
+
+\bibitem{kuypers} Kuypers, T. (2000). Information and efficiency: An empirical study of a fixed odds betting market. \emph{Applied Economics}, 32(11), 1353--1363.
+
+\bibitem{lm} Lal, R., and Matutes, C. (1994). Retail pricing and advertising strategies. \emph{Journal of Business}, 67(3), 345--370.
+
+\bibitem{levitt} Levitt, S.~D. (2004). Why are gambling markets organised so differently from financial markets? \emph{Economic Journal}, 114(495), 223--246.
+
+\bibitem{montone} Montone, M. (2021). Optimal pricing in the online betting market. \emph{Journal of Economic Behavior and Organization}, 186, 344--363.
+
+\bibitem{moskowitz} Moskowitz, T.~J. (2021). Asset pricing and sports betting. \emph{Journal of Finance}, 76(6), 3153--3209.
+
+\bibitem{nh} Nevo, A., and Hatzitaskos, K. (2005). Why does the average price of tuna fall during Lent? NBER Working Paper 11572.$^\dagger$ (Title to be confirmed.)
+
+\bibitem{pw02} Paul, R.~J., and Weinbach, A.~P. (2002). Market efficiency and a profitable betting rule: Evidence from totals on professional football. \emph{Journal of Sports Economics}, 3, 256--263.
+
+\bibitem{pw05} Paul, R.~J., and Weinbach, A.~P. (2005). Bettor preferences and market efficiency in football totals markets. \emph{Journal of Economics and Finance}, 29(3), 409--415.
+
+\bibitem{rhodes} Rhodes, A. (2015). Multiproduct retailing. \emph{Review of Economic Studies}, 82(1), 360--390.
+
+\bibitem{sauer} Sauer, R.~D. (1998). The economics of wagering markets. \emph{Journal of Economic Literature}, 36(4), 2021--2064.
+
+\bibitem{sestovic} Sestovic, D. (2017). Bookmaker margins and favourite-longshot bias in football prediction markets. SSRN Working Paper 3035848.
+
+\bibitem{shin91} Shin, H.~S. (1991). Optimal betting odds against insider traders. \emph{Economic Journal}, 101(408), 1179--1185.
+
+\bibitem{shin93} Shin, H.~S. (1993). Measuring the incidence of insider trading in a market for state-contingent claims. \emph{Economic Journal}, 103(420), 1141--1153.
+
+\bibitem{sw} Snowberg, E., and Wolfers, J. (2010). Explaining the favorite--long shot bias: Is it risk-love or misperceptions? \emph{Journal of Political Economy}, 118(4), 723--746.
+
+\bibitem{st14} Štrumbelj, E. (2014). On determining probability forecasts from betting odds. \emph{International Journal of Forecasting}, 30(4), 934--943.$^\dagger$
+
+\bibitem{st16} Štrumbelj, E. (2016). A comment on the bias of probabilities derived from betting odds and their use in measuring outcome uncertainty. \emph{Journal of Sports Economics}, 17(1), 12--26.
+
+\bibitem{surebets} The betting market over time: Overround and surebets in European football (2018). Authors and outlet to be confirmed.$^\dagger$
+
+\bibitem{tz} Thaler, R.~H., and Ziemba, W.~T. (1988). Parimutuel betting markets: Racetracks and lotteries. \emph{Journal of Economic Perspectives}, 2(2), 161--174.
+
+\bibitem{varian} Varian, H.~R. (1980). A model of sales. \emph{American Economic Review}, 70(4), 651--659.$^\dagger$
+
+\bibitem{whelan} Whelan, K. (2025). On estimates of insider trading in sports betting. \emph{The Manchester School}. Earlier version: UCD Centre for Economic Research Working Paper WP2024/19.
+
+\bibitem{ww} Woodland, L.~M., and Woodland, B.~M. (1994). Market efficiency and the favorite-longshot bias: The baseball betting market. \emph{Journal of Finance}, 49(1), 269--279.
+
+\end{thebibliography}
+
+\end{document}
